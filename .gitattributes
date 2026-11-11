@@ -1,0 +1,3 @@
+# końce linii LF w repo i w kopii roboczej (pliki są pisane z LF; bez tego Windows zamieniałby je na CRLF)
+* text=auto eol=lf
+*.png binary

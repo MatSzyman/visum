@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0d0f12">
+  <title>Kamera — telefon</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/phone.css">
+  <!-- klasyczny skrypt przed modułami: łapie też błędy ładowania modułów -->
+  <script src="js/phone/early-log.js"></script>
+</head>
+<body class="phone">
+  <section id="startScreen" class="start">
+    <h1>Kamera zdalna</h1>
+    <p>Ten telefon będzie kamerą. Sterujesz nim z komputera.</p>
+    <button id="startBtn" class="big">Uruchom kamerę</button>
+    <p class="hint">Safari zapyta o dostęp do kamery i mikrofonu, zezwól.</p>
+    <p id="startError" class="error"></p>
+  </section>
+
+  <section id="mainScreen" class="main hidden">
+    <div class="phone-preview">
+      <video id="localVideo" playsinline muted autoplay></video>
+      <div id="recBadge" class="rec-badge hidden"><span class="dot"></span> REC <span id="recTime">0:00</span></div>
+    </div>
+
+    <div class="status-grid">
+      <div>Komputer: <b id="stSignal">…</b></div>
+      <div>Podgląd: <b id="stPeer">…</b></div>
+      <div>Kamera: <b id="stCam">…</b></div>
+      <div>Pamięć: <b id="stStorage">…</b></div>
+      <div class="full">Mikrofon: <b id="stMic">…</b></div>
+      <div class="full">Ostatni błąd: <span id="lastError" class="error"></span></div>
+    </div>
+
+    <div class="takes-head">
+      <h2>Ujęcia <span id="takesCount"></span></h2>
+      <button id="saveAllBtn" class="primary" disabled>Zapisz wszystkie</button>
+    </div>
+    <p class="hint">„Zapisz” otwiera menu udostępniania, wybierz „Zapisz wideo”, a film trafi do Zdjęć.</p>
+    <ul id="takesList" class="takes"></ul>
+    <button id="deleteSavedBtn" class="ghost hidden">Usuń zapisane ujęcia z tej strony</button>
+  </section>
+
+  <script type="module" src="js/phone/main.js"></script>
+</body>
+</html>

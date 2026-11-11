@@ -1,0 +1,23 @@
+{
+  "name": "iphone-camera-remote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Podgląd i zdalne sterowanie kamerą iPhone'a przez Wi-Fi (Safari + komputer)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "node tests/run-e2e.mjs"
+  },
+  "dependencies": {
+    "selfsigned": "^5.5.0",
+    "ws": "^8.22.2"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8",
+    "puppeteer-core": "^25.17.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kamera — pulpit</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/desk.css">
+</head>
+<body class="desk">
+  <!-- Ikony (rysowane od zera, w stylu SF Symbols) -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5 5 13.6h6.2l-1.4 7.9 8.2-11.1h-6.2z"/></symbol>
+    <symbol id="i-bolt-off" viewBox="0 0 24 24"><path d="M13.2 2.5 5 13.6h6.2l-1.4 7.9 8.2-11.1h-6.2z"/><path d="M4 4l16 16"/></symbol>
+    <symbol id="i-chev-up" viewBox="0 0 26 16"><path d="M5 11l8-6 8 6"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 16 24"><path d="M11 4 4 12l7 8"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 28 28"><path d="M22.5 12.5A8.6 8.6 0 0 0 7.4 7.6"/><path d="M6.6 3.8v4.6h4.6"/><path d="M5.5 15.5a8.6 8.6 0 0 0 15.1 4.9"/><path d="M21.4 24.2v-4.6h-4.6"/></symbol>
+    <symbol id="i-exposure" viewBox="0 0 24 24"><path d="M12 4.5v7M8.5 8h7M8.5 18.5h7"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="2.2"/></symbol>
+    <symbol id="i-wb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 4 17h5zM15 7l5 10h-5z"/></symbol>
+    <symbol id="i-slomo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="1.6 2.2"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-cinema" viewBox="0 0 24 24"><path d="M14.5 4.5c-2.5 0-3 2-3.4 4.5L9.7 18c-.3 1.8-1 2.5-2.7 2.5M8.5 10.5h6"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+  </svg>
+
+  <main class="app">
+    <div class="device" id="device">
+      <div class="bezel">
+        <div class="screen" id="screen">
+
+          <button class="island" id="island" title="Stan połączenia — kliknij, aby otworzyć dziennik (L)">
+            <i class="status-dot" id="statusDot"></i>
+          </button>
+
+          <!-- górny pasek -->
+          <div class="top-row">
+            <button class="glass-btn" id="torchBtn" title="Latarka"><svg><use href="#i-bolt-off"/></svg></button>
+            <div class="top-center">
+              <button class="chev" id="moreBtn" title="Więcej ustawień"><svg><use href="#i-chev-up"/></svg></button>
+              <div class="rec-timer hidden" id="recTimer">00:00:00</div>
+            </div>
+            <button class="fmt-btn" id="fmtBtn" title="Rozdzielczość, klatki, jakość"><span id="fmtRes">HD</span><i></i><span id="fmtFps">30</span></button>
+          </div>
+
+          <!-- ostrzeżenia: własny wiersz, kadr robi miejsce -->
+          <div class="alert-row" id="alertRow"><div class="alert hidden" id="banner"></div></div>
+
+          <!-- kadr -->
+          <div class="viewfinder" id="stage">
+            <video id="remoteVideo" playsinline muted autoplay></video>
+            <div id="grid" class="grid-overlay"><i></i><i></i><i></i><i></i></div>
+            <div id="cross" class="cross-overlay hidden"></div>
+            <div id="placeholder" class="placeholder">
+              <h2>Czekam na telefon</h2>
+              <p>Na iPhonie otwórz w Safari:</p>
+              <p class="url" id="phoneUrl">…</p>
+              <p class="hint">i stuknij „Uruchom kamerę”. Przy ostrzeżeniu o certyfikacie: „Pokaż szczegóły” → „odwiedź tę witrynę”.</p>
+            </div>
+          </div>
+
+          <!-- obiektywy / zoom -->
+          <div class="zoom-row">
+            <button class="lens-btn invisible" id="lensBtn" disabled></button>
+            <div class="zoom-pills" id="zoomRow"></div>
+            <span></span>
+          </div>
+
+          <!-- migawka -->
+          <div class="shutter-row">
+            <button class="shutter" id="recBtn" disabled title="Nagrywaj (spacja)"><i></i></button>
+          </div>
+
+          <!-- dół -->
+          <div class="bottom-row">
+            <button class="thumb" id="thumbBtn" title="Ujęcia na telefonie"><svg><use href="#i-film"/></svg></button>
+            <div class="mode-tabs">
+              <span class="on">WIDEO</span>
+              <span class="off" title="Zdjęcia — wkrótce">ZDJĘCIE</span>
+            </div>
+            <button class="flip" id="flipBtn" title="Przód / tył"><svg><use href="#i-flip"/></svg></button>
+          </div>
+          <div class="home-indicator"></div>
+
+          <!-- ===== szuflady ===== -->
+          <div class="scrim hidden" id="scrim"></div>
+
+          <div class="sheet sheet-top hidden" id="fmtSheet">
+            <div class="fmt-rows" id="fmtRows"></div>
+            <p class="sheet-note" id="captureInfo"></p>
+          </div>
+
+          <div class="sheet sheet-bottom hidden" id="ctlSheet">
+            <div class="handle"></div>
+            <div class="tiles" id="tiles"></div>
+            <div class="detail hidden" id="detail">
+              <div class="detail-head">
+                <button class="back" id="detailBack"><svg><use href="#i-chev-left"/></svg></button>
+                <span id="detailTitle"></span>
+              </div>
+              <div class="detail-body" id="detailBody"></div>
+            </div>
+          </div>
+
+          <div class="sheet sheet-bottom hidden" id="lensSheet">
+            <div class="handle"></div>
+            <div class="sheet-head"><b>Obiektyw</b> <span class="muted">tylna kamera</span></div>
+            <ul class="lens-list" id="lensList"></ul>
+            <p class="sheet-note" id="lensNote"></p>
+          </div>
+
+          <div class="sheet sheet-bottom tall hidden" id="takesSheet">
+            <div class="handle"></div>
+            <div class="sheet-head"><b>Ujęcia</b> <span id="takesCount" class="muted"></span></div>
+            <div class="sheet-actions hidden" id="takesActions">
+              <button class="act dl-all hidden" id="downloadAllBtn"><svg><use href="#i-download"/></svg><span>Pobierz wszystkie</span></button>
+              <button class="act del-all hidden" id="deleteAllBtn">Usuń wszystkie</button>
+            </div>
+            <ul class="take-list" id="takesList"></ul>
+            <p class="sheet-note folder-note">Pobrane na komputer trafiają do: <b id="downloadDir">…</b> <button class="link" id="openFolderBtn">Otwórz folder</button> <button class="link" id="changeFolderBtn">Zmień</button></p>
+            <p class="sheet-note">Do Zdjęć zapisujesz na iPhonie przyciskiem „Zapisz wszystkie”.</p>
+          </div>
+
+          <div class="sheet sheet-bottom tall hidden" id="logSheet">
+            <div class="handle"></div>
+            <div class="sheet-head"><b>Dziennik</b> <span class="muted" id="statusText"></span></div>
+            <ul class="log" id="logList"></ul>
+            <p class="sheet-note">Skróty: spacja — nagrywanie · G siatka · M lustro · F pełny ekran · L dziennik · Esc zamknij</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/desk/main.js"></script>
+</body>
+</html>
