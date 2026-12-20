@@ -18,25 +18,32 @@ export function resolveSavedMic() {
   return hit ? hit.deviceId : null;
 }
 
+// Bez filtrów do rozmów: przy zwykłym `audio: true` Safari przetwarza dźwięk jak w rozmowie, co psuje nagranie.
+const RAW_AUDIO = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+
 export async function getAudio() {
   if (S.audioTrack) { S.audioTrack.onended = null; S.audioTrack.stop(); }
   S.audioTrack = null;
   let s;
   try {
     s = await navigator.mediaDevices.getUserMedia({
-      audio: want.audioDeviceId ? { deviceId: { exact: want.audioDeviceId } } : true,
+      audio: want.audioDeviceId ? { ...RAW_AUDIO, deviceId: { exact: want.audioDeviceId } } : { ...RAW_AUDIO },
       video: false,
     });
   } catch (e) {
     if (!want.audioDeviceId) throw e;
     warn(`Wybrany mikrofon jest niedostępny (${e.name}), używam domyślnego.`);
     want.audioDeviceId = null;
-    s = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    s = await navigator.mediaDevices.getUserMedia({ audio: { ...RAW_AUDIO }, video: false });
   }
   S.audioTrack = s.getAudioTracks()[0];
   S.audioTrack.onended = () => { warn('Mikrofon przestał działać (odłączony?).'); changed(); };
   startMeter();
-  log('info', `mikrofon: ${S.audioTrack.label}`);
+  // to, co Safari faktycznie ustawiło („?” = Safari nie podaje tej wartości)
+  const st = S.audioTrack.getSettings();
+  const got = ['echoCancellation', 'noiseSuppression', 'autoGainControl', 'sampleRate']
+    .map((k) => `${k}=${st[k] ?? '?'}`).join(', ');
+  log('info', `mikrofon: ${S.audioTrack.label} (${got})`);
 }
 
 export async function refreshDevices() {

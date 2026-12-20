@@ -7,6 +7,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/desk.css">
+  <!-- w aplikacji desktopowej (Electron) preload udostępnia window.kameraDesktop: okno bez ramki i własne przyciski -->
+  <script>if (window.kameraDesktop) document.documentElement.classList.add('in-app');</script>
 </head>
 <body class="desk">
   <!-- Ikony (rysowane od zera, w stylu SF Symbols) -->
@@ -37,6 +39,9 @@
       <div class="bezel">
         <div class="screen" id="screen">
 
+          <!-- uchwyty do przesuwania okna aplikacji (tylko w aplikacji desktopowej) -->
+          <i class="drag-strip top-l"></i><i class="drag-strip top-r"></i><i class="drag-strip bottom"></i>
+
           <button class="island" id="island" title="Stan połączenia — kliknij, aby otworzyć dziennik (L)">
             <i class="status-dot" id="statusDot"></i>
           </button>
@@ -61,9 +66,11 @@
             <div id="cross" class="cross-overlay hidden"></div>
             <div id="placeholder" class="placeholder">
               <h2>Czekam na telefon</h2>
-              <p>Na iPhonie otwórz w Safari:</p>
+              <img class="qr" src="/phone-qr.svg" width="164" height="164" alt="Kod QR z adresem dla iPhone'a">
+              <p class="qr-caption">Zeskanuj aparatem iPhone'a</p>
+              <p class="alt">Albo wpisz w Safari:</p>
               <p class="url" id="phoneUrl">…</p>
-              <p class="hint">i stuknij „Uruchom kamerę”. Przy ostrzeżeniu o certyfikacie: „Pokaż szczegóły” → „odwiedź tę witrynę”.</p>
+              <p class="hint">Potem stuknij „Uruchom kamerę”. Przy ostrzeżeniu o certyfikacie: „Pokaż szczegóły” → „odwiedź tę witrynę”.</p>
             </div>
           </div>
 
@@ -132,11 +139,27 @@
           <div class="sheet sheet-bottom tall hidden" id="logSheet">
             <div class="handle"></div>
             <div class="sheet-head"><b>Dziennik</b> <span class="muted" id="statusText"></span></div>
+            <div class="phone-link">
+              <img class="qr" src="/phone-qr.svg" width="72" height="72" alt="Kod QR z adresem dla iPhone'a" loading="lazy">
+              <p>Podłącz telefon ponownie: zeskanuj kod aparatem iPhone'a albo wpisz w Safari<br><b id="logPhoneUrl">…</b></p>
+            </div>
             <ul class="log" id="logList"></ul>
             <p class="sheet-note">Skróty: spacja — nagrywanie · G siatka · M lustro · F pełny ekran · L dziennik · Esc zamknij</p>
           </div>
         </div>
       </div>
+
+      <!-- Przyciski okna aplikacji: kółka wystające z prawego boku telefonu, pod przyciskiem zasilania.
+           Tylko w aplikacji desktopowej (html.in-app). -->
+      <button class="wb wb-min" id="winMin" tabindex="-1" aria-label="Minimalizuj okno"><svg viewBox="0 0 24 24"><path d="M7 17h10"/></svg><span>Minimalizuj</span></button>
+      <button class="wb wb-size" id="winSize" tabindex="-1" aria-label="Rozmiar okna"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg><span>Rozmiar okna</span></button>
+      <button class="wb wb-close" id="winClose" tabindex="-1" aria-label="Zamknij aplikację"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg><span>Zamknij</span></button>
+      <div class="scale-pop" id="scalePop" role="group" aria-label="Rozmiar okna">
+        <button id="scaleDown" tabindex="-1" aria-label="Zmniejsz">−</button>
+        <button id="scaleValue" tabindex="-1" title="Przywróć domyślny rozmiar">80%</button>
+        <button id="scaleUp" tabindex="-1" aria-label="Powiększ">+</button>
+      </div>
+      <div class="scale-toast" id="scaleToast" aria-live="polite"></div>
     </div>
   </main>
 

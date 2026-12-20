@@ -1,5 +1,6 @@
-// iPhone Camera Remote — serwer HTTPS + sygnalizacja WebSocket.
+// Kamera zdalna — serwer HTTPS + sygnalizacja WebSocket.
 // Uruchom: npm start   →  otwórz adres na iPhonie (Safari) i na komputerze.
+// Aplikacja desktopowa (desktop/main.js) woła start() z kodu; `node server/index.js` startuje sam.
 const https = require('https');
 const { PORT } = require('./config');
 const { allIPv4, primaryIPv4 } = require('./network');
@@ -25,25 +26,48 @@ function printBanner(info) {
   console.log(line);
 }
 
-async function main() {
+// Startuje serwer. Zwraca { server, info, cert, port, close() }; odrzuca, gdy nie da się nasłuchiwać
+// (np. EADDRINUSE) — decyzję, co z tym zrobić, podejmuje wywołujący.
+//   port: domyślnie 8443 (zmiana portu = telefon traci ujęcia zapisane pod starym adresem)
+//   pickFolder / openFolder: zamiast okien systemowych (Electron)
+async function start({ port = PORT, pickFolder, openFolder } = {}) {
   const ips = allIPv4();
   const primary = (await primaryIPv4()) || ips[0] || 'localhost';
-  const info = {
-    phoneUrl: `https://${primary}:${PORT}/phone`,
-    deskUrl: `https://localhost:${PORT}/desk`,
-    otherIps: ips.filter((ip) => ip !== primary),
-  };
+  const info = { phoneUrl: '', deskUrl: '', otherIps: ips.filter((ip) => ip !== primary) };
 
-  const server = https.createServer(await loadCert(ips), createHandler(info));
+  const tls = await loadCert(ips);
+  const server = https.createServer(tls, createHandler(info, { pickFolder, openFolder }));
   server.requestTimeout = 0; // długie nagrania wysyłają się dłużej niż domyślne 5 min
-  attachSignaling(server);
+  const signaling = attachSignaling(server);
 
-  server.listen(PORT, '0.0.0.0', () => printBanner(info));
-  server.on('error', (e) => {
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(port, '0.0.0.0', () => { server.off('error', reject); resolve(); });
+    });
+  } catch (e) {
+    signaling.close(); // nie zostawiaj działającego timera po nieudanym starcie
+    throw e;
+  }
+  const actual = server.address().port; // przy port: 0 system wybiera wolny
+  info.phoneUrl = `https://${primary}:${actual}/phone`;
+  info.deskUrl = `https://localhost:${actual}/desk`;
+
+  let closing = null;
+  const close = () => closing || (closing = new Promise((resolve) => {
+    signaling.close();
+    server.close(() => resolve());
+    server.closeAllConnections();
+  }));
+  return { server, info, cert: String(tls.cert), port: actual, close };
+}
+
+module.exports = { start, printBanner };
+
+if (require.main === module) {
+  start().then(({ info }) => printBanner(info)).catch((e) => {
     if (e.code === 'EADDRINUSE') console.error(`Port ${PORT} jest zajęty. Zamknij inną instancję albo ustaw PORT=...`);
     else console.error(e);
     process.exit(1);
   });
 }
-
-main();

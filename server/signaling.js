@@ -51,13 +51,24 @@ function attachSignaling(server) {
   });
 
   // zrywa połączenia, które przestały odpowiadać (np. telefon zgasł)
-  setInterval(() => {
+  const heartbeat = setInterval(() => {
     for (const ws of wss.clients) {
       if (!ws.isAlive) { ws.terminate(); continue; }
       ws.isAlive = false;
       try { ws.ping(); } catch {}
     }
   }, 10000);
+
+  return {
+    // zamyka wszystkie połączenia i zeruje stan (potrzebne, gdy serwer działa wewnątrz aplikacji)
+    close() {
+      clearInterval(heartbeat);
+      for (const ws of wss.clients) ws.terminate();
+      peers.phone = null;
+      peers.desk = null;
+      wss.close();
+    },
+  };
 }
 
 module.exports = { attachSignaling };

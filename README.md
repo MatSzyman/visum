@@ -17,13 +17,34 @@ Serwer wypisze dwa adresy:
 
 Telefon i komputer muszą być w tej samej sieci Wi-Fi.
 
+### Aplikacja na Windows (bez Node.js i terminala)
+
+Zamiast `npm start` możesz używać zwykłej aplikacji: dwuklik → małe okno w kształcie iPhone'a, serwer startuje sam w tle.
+
+- Z kodu: `npm run desktop`.
+- Instalator: `npm run dist` buduje `dist/Kamera-zdalna-Setup-<wersja>.exe` (ok. 100 MB, Node.js niepotrzebny).
+  Instalator nie jest podpisany cyfrowo, więc SmartScreen pokaże „System Windows ochronił ten komputer”:
+  kliknij „Więcej informacji” → „Uruchom mimo to”. Podpis wymaga płatnego certyfikatu code signing.
+- Okno nie ma ramki Windows. Przeciągasz je za obudowę telefonu (ramka, pas przy górze i dół ekranu).
+  Z prawego boku, pod przyciskiem zasilania, wystają trzy kółka: żółte „_” minimalizuje, zielone zmienia rozmiar,
+  czerwone „X” zamyka (zamknięcie okna kończy aplikację i serwer). Drugie uruchomienie tylko pokazuje istniejące okno.
+- **Rozmiar okna w procentach** (50–150%, domyślnie 80%; okno nie wyjdzie poza ekran): zielone kółko otwiera „−  80%  +”
+  (kliknięcie wartości przywraca 80%), albo `Ctrl` + `+` / `-` / `0` i `Ctrl` + kółko myszy.
+  Rośnie cały telefon razem z oknem. Ostatni rozmiar i położenie okna są zapamiętywane.
+- Zamiast przepisywać adres, zeskanuj aparatem iPhone'a **kod QR** z ekranu „Czekam na telefon”.
+  Gdy telefon trzeba podłączyć ponownie, kod jest też w Dzienniku (klawisz `L` albo kliknięcie Dynamic Island).
+- Aplikacja zawsze używa portu **8443**. iPhone trzyma nagrane ujęcia pod adresem `https://<IP>:8443`,
+  więc inny port oznaczałby, że telefon „nie widzi” wcześniejszych ujęć. Gdy port jest zajęty, aplikacja to zgłosi.
+- Rozmiar i położenie okna zapisują się w `%APPDATA%\Kamera zdalna\window.json`.
+
 ### Za pierwszym razem
 
-1. **Zapora Windows** zapyta o dostęp dla Node.js. Zezwól dla **sieci prywatnych**.
-2. **Ostrzeżenie o certyfikacie.** Połączenie jest szyfrowane certyfikatem wygenerowanym lokalnie (folder `certs/`).
+1. **Zapora Windows** zapyta o dostęp dla „Kamera zdalna.exe” (przy `npm start`: dla Node.js). Zezwól dla **sieci prywatnych**.
+2. **Ostrzeżenie o certyfikacie.** Połączenie jest szyfrowane certyfikatem wygenerowanym lokalnie
+   (`%APPDATA%\Kamera zdalna\certs`, poza folderem aplikacji, więc działa też po instalacji w Program Files).
    iPhone udostępnia kamerę stronie tylko przez https, więc trzeba go zaakceptować:
    - Safari: „Pokaż szczegóły” → „odwiedź tę witrynę” → „Odwiedź witrynę”.
-   - Chrome/Edge na komputerze: „Zaawansowane” → „Przejdź do localhost”.
+   - Chrome/Edge na komputerze: „Zaawansowane” → „Przejdź do localhost”. Aplikacja desktopowa ufa własnemu certyfikatowi sama.
 3. Na iPhonie stuknij **Uruchom kamerę** i zezwól na kamerę i mikrofon.
 
 ## Praca
@@ -68,14 +89,18 @@ Jeśli Safari się zamknie w trakcie nagrywania, po ponownym uruchomieniu kamery
 Bez kroku budowania: przeglądarka ładuje moduły ES wprost z `public/js`, serwer to czysty Node.js.
 
 ```
+desktop/                aplikacja Electron (okno bez ramki, serwer w tle)
+  main.js               start serwera, okno, zaufanie do własnego certyfikatu, jedna instancja, zamykanie
+  preload.js            udostępnia stronie tylko minimalizację, zamknięcie i zmianę rozmiaru (window.kameraDesktop)
+  icon.ico, icon.png    ikona (generuje ją tools/make-icon.mjs z public/favicon.svg)
 server/                 serwer (Node.js, CommonJS)
-  index.js              start: certyfikat, HTTPS, WebSocket, komunikat z adresami
-  app.js                routing żądań HTTP (API + pliki strony)
+  index.js              start({ port, pickFolder, openFolder }) → { close() }; sam startuje przy `node server/index.js`
+  app.js                routing żądań HTTP (API, kod QR /phone-qr.svg, pliki strony)
   config.js             port, ścieżki, folder ustawień użytkownika
   settings.js           ustawienia użytkownika (folder na pobrane ujęcia)
   uploads.js            odbiór ujęć z telefonu i zapis na dysk
-  folders.js            wybór / otwarcie folderu (tylko z tego komputera)
-  folder-picker.js      systemowe okno „wybierz folder” (Windows / macOS / Linux)
+  folders.js            wybór / otwarcie folderu (tylko z tego komputera); okna można podmienić (Electron)
+  folder-picker.js      domyślne okno „wybierz folder” (PowerShell / macOS / Linux)
   signaling.js          przekazywanie wiadomości telefon ⇄ pulpit (WebSocket)
   static.js, certs.js, network.js, http-utils.js, log.js
 
@@ -87,7 +112,8 @@ public/
   js/phone/             telefon: main (start), state, media (kamera/mikrofon), recorder,
                         store (IndexedDB), takes, uploads, peer (WebRTC), status, commands…
   js/desk/              pulpit: main (start), state, messages, peer, recording, top-bar,
-                        lenses, tiles, sheets, takes, downloads, status, viewfinder, keyboard…
+                        lenses, tiles, sheets, takes, downloads, status, viewfinder, keyboard,
+                        window-controls (kółka okna i rozmiar w aplikacji)…
 
 tests/
   unit/                 node --test: zapis plików, bezpieczeństwo serwera, baza ujęć, importy
@@ -103,8 +129,10 @@ Zasady:
 Testy:
 
 ```
-npm test                 testy jednostkowe (kilka sekund)
+npm test                 testy jednostkowe (kilka sekund), w tym start()/close() serwera i kod QR
 npm run test:e2e         pełny test w Edge/Chrome bez okna (~2 min); zrzuty w tests/output/
+npm run test:desktop     test dymny aplikacji Electron: okno, QR, przyciski okna, skalowanie, pełny ekran,
+                         zamknięcie zwalnia port (port 9444, czysty profil; zrzuty w tests/output/desktop/)
 npm run test:e2e -- --real-folder-dialog
                          + pierwsze pobranie z prawdziwym oknem Windows „wybierz folder”
                            (używa Twoich „Pobranych”, sprząta po sobie)

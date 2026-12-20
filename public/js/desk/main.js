@@ -16,6 +16,7 @@ import { renderStatus } from './status.js';
 import { applyView, initViewfinder } from './viewfinder.js';
 import { initKeyboard } from './keyboard.js';
 import { onSignal } from './messages.js';
+import { initWindowControls } from './window-controls.js';
 
 initViewfinder();
 initLenses();
@@ -27,10 +28,12 @@ initTakes();
 applyView();
 initRecording();
 initKeyboard();
+initWindowControls();
 startTicker();
 
 fetch('/info').then((r) => r.json()).then((i) => {
   $('#phoneUrl').textContent = i.phoneUrl;
+  $('#logPhoneUrl').textContent = i.phoneUrl;
   S.downloadDir = i.downloadDir || null;
   S.suggestedDir = i.suggestedDir || '';
   renderFolder();

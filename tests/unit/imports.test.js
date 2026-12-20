@@ -7,6 +7,9 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..', '..', 'public');
 
+// adresy generowane przez serwer, nie pliki w public/
+const SERVER_ROUTES = new Set(['/phone-qr.svg']);
+
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
     d.isDirectory() ? walk(path.join(dir, d.name)) : d.name.endsWith('.js') ? [path.join(dir, d.name)] : []);
@@ -50,7 +53,7 @@ test('strony HTML ładują istniejące skrypty i style', () => {
   for (const html of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
     const src = fs.readFileSync(path.join(ROOT, html), 'utf8');
     for (const m of src.matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|svg))"/g)) {
-      if (!fs.existsSync(path.join(ROOT, m[1]))) problems.push(`${html}: brak ${m[1]}`);
+      if (!SERVER_ROUTES.has(m[1]) && !fs.existsSync(path.join(ROOT, m[1]))) problems.push(`${html}: brak ${m[1]}`);
     }
   }
   assert.deepEqual(problems, []);

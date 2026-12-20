@@ -4,7 +4,8 @@ const { getDownloadDir } = require('./settings');
 const { sendJSON } = require('./http-utils');
 const { serveStatic } = require('./static');
 const { handleUpload } = require('./uploads');
-const { handleChooseFolder, handleOpenFolder } = require('./folders');
+const { createFolderHandlers } = require('./folders');
+const QRCode = require('qrcode');
 
 // POST /log — błędy i komunikaty z telefonu (na iPhonie nie ma Web Inspectora).
 function handleLog(req, res) {
@@ -24,14 +25,27 @@ function handleLog(req, res) {
 // Akcje zapisujące na dysk lub otwierające okna wymagają nagłówka aplikacji. Obca strona otwarta
 // w przeglądarce nie doda go bez zgody serwera (CORS), więc nie wywoła tych akcji za plecami użytkownika.
 const APP_HEADER = 'x-kamera-zdalna';
-const PROTECTED = {
-  '/upload': handleUpload,
-  '/choose-folder': handleChooseFolder,
-  '/open-folder': handleOpenFolder,
-};
 
-// info: adresy do wyświetlenia na pulpicie ({ phoneUrl, deskUrl, otherIps })
-function createHandler(info) {
+// GET /phone-qr.svg — kod QR z adresem dla iPhone'a (ciemne pola na białym, z marginesem).
+async function handlePhoneQr(res, info) {
+  try {
+    const svg = await QRCode.toString(info.phoneUrl, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' }).end(svg);
+  } catch {
+    res.writeHead(500).end();
+  }
+}
+
+// info: adresy do wyświetlenia na pulpicie ({ phoneUrl, deskUrl, otherIps }); może być uzupełniane po starcie.
+// folderTools: opcjonalne { pickFolder, openFolder } zamiast okien systemowych.
+function createHandler(info, folderTools) {
+  const { handleChooseFolder, handleOpenFolder } = createFolderHandlers(folderTools);
+  const PROTECTED = {
+    '/upload': handleUpload,
+    '/choose-folder': handleChooseFolder,
+    '/open-folder': handleOpenFolder,
+  };
+
   return function handle(req, res) {
     const url = new URL(req.url, 'https://x');
     const post = req.method === 'POST';
@@ -41,6 +55,7 @@ function createHandler(info) {
       if (req.headers[APP_HEADER] !== '1') return res.writeHead(403).end();
       return PROTECTED[url.pathname](req, res, url);
     }
+    if (url.pathname === '/phone-qr.svg' && info.phoneUrl) return handlePhoneQr(res, info);
     if (url.pathname === '/info') {
       return sendJSON(res, 200, { ...info, downloadDir: getDownloadDir(), suggestedDir: SUGGESTED_DIR });
     }
