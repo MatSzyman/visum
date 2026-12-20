@@ -3,3 +3,4 @@ certs/
 tests/output/
 .superpowers/
 dist/
+/desktop/icon.png
