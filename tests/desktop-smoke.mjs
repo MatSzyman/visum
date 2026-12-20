@@ -2,7 +2,7 @@
 // Uruchamia prawdziwą aplikację na porcie 9444 z czystym profilem, sprawdza okno bez ramki, kod QR,
 // przyciski okna, pełny ekran kadru i to, że zamknięcie okna własnym przyciskiem zwalnia port.
 // Zrzuty ekranu: tests/output/desktop/. Wymaga ekranu (okno Electrona jest prawdziwe).
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -55,6 +55,25 @@ const app = launch();
 app.stdout.on('data', (d) => { log += d; });
 app.stderr.on('data', (d) => { log += d; });
 const exited = new Promise((resolve) => app.on('exit', (code) => resolve(code)));
+
+// Na Windows Chromium może zgłaszać „visible” także po zminimalizowaniu okna.
+// Sprawdzaj okno uruchomionego procesu, również przy przywracaniu drugą instancją.
+async function waitForMinimized(page, expected) {
+  if (process.platform !== 'win32') {
+    return waitFor(() => page.evaluate((value) => document.hidden === value, expected), 5000);
+  }
+  const script = `
+    Add-Type -Name Window -Namespace Smoke -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hwnd);'
+    $process = Get-Process -Id ${app.pid} -ErrorAction Stop
+    for ($i = 0; $i -lt 50; $i++) {
+      $process.Refresh()
+      $hwnd = $process.MainWindowHandle
+      if ($hwnd -ne 0 -and [Smoke.Window]::IsIconic($hwnd) -eq $${expected}) { Write-Output 'ok'; break }
+      Start-Sleep -Milliseconds 100
+    }`;
+  return execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script],
+    { windowsHide: true, encoding: 'utf8', timeout: 10000 }).trim() === 'ok';
+}
 
 let browser;
 try {
@@ -145,14 +164,12 @@ try {
   check('druga kopia kończy się od razu (jedna instancja)', secondCode === 0, String(secondCode));
   check('pierwsza kopia nadal działa', !!(await getInfo()).phoneUrl);
 
-  // minimalizacja własnym przyciskiem (okno zminimalizowane jest dla strony „ukryte”); przywraca je druga kopia aplikacji
+  // minimalizacja własnym przyciskiem i przywrócenie przez drugą kopię aplikacji
   await page.click('#winMin');
-  const hidden = await waitFor(() => page.evaluate(() => document.visibilityState === 'hidden'), 5000);
-  check('przycisk „Minimalizuj” minimalizuje okno', !!hidden);
+  check('przycisk „Minimalizuj” minimalizuje okno', await waitForMinimized(page, true));
   const third = launch();
   await Promise.race([new Promise((r) => third.on('exit', r)), sleep(10000)]);
-  const shown = await waitFor(() => page.evaluate(() => document.visibilityState === 'visible'), 5000);
-  check('druga kopia przywraca zminimalizowane okno', !!shown);
+  check('druga kopia przywraca zminimalizowane okno', await waitForMinimized(page, false));
   await sleep(300);
 
   // zamknięcie własnym przyciskiem kończy aplikację i zwalnia port
