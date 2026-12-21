@@ -10,9 +10,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Windows-x64-382171?style=flat-square" alt="Windows x64">
-  <img src="https://img.shields.io/badge/macOS-Apple_Silicon_%C2%B7_Intel-6334CC?style=flat-square" alt="macOS Apple Silicon / Intel">
-  <img src="https://img.shields.io/badge/iPhone-Safari-8242D4?style=flat-square" alt="iPhone Safari">
+  <a href="https://github.com/MatSzyman/visum/releases/download/v1.0.0/Visum-1.0.0-win-x64.exe"><img src="https://img.shields.io/badge/Windows-x64-382171?style=flat-square" alt="Download Visum for Windows x64"></a>
+  <a href="https://github.com/MatSzyman/visum/releases/download/v1.0.0/Visum-1.0.0-mac-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Apple_Silicon-6334CC?style=flat-square" alt="Download Visum for macOS Apple Silicon"></a>
+  <a href="https://github.com/MatSzyman/visum/releases/download/v1.0.0/Visum-1.0.0-mac-x64.dmg"><img src="https://img.shields.io/badge/macOS-Intel-6334CC?style=flat-square" alt="Download Visum for macOS Intel"></a>
+  <a href="#first-connection-in-safari"><img src="https://img.shields.io/badge/iPhone-Safari-8242D4?style=flat-square" alt="iPhone — first connection in Safari"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-9852FA?style=flat-square" alt="GPLv3"></a>
 </p>
 
@@ -27,7 +28,7 @@
 
 ## Get started
 
-1. **Download** the installer from this repository’s [**Releases**](https://github.com/MatSzyman/visum/releases) section when available. Choose Windows x64 (.exe), Mac Apple Silicon (.dmg, arm64) or Mac Intel (.dmg, x64). On Mac, drag Visum to Applications. [Run from source](docs/DEVELOPMENT.md).
+1. **Download** the installer from this repository’s [**Releases**](https://github.com/MatSzyman/visum/releases) section. Choose Windows x64 (.exe), Mac Apple Silicon (.dmg, arm64) or Mac Intel (.dmg, x64). On Mac, drag Visum to Applications. [Run from source](docs/DEVELOPMENT.md).
 2. **Scan** the QR code in Visum with your iPhone camera. Use the same trusted Wi-Fi network and open the link in Safari.
 3. **Connect** by tapping **Uruchom kamerę** (Start camera). Allow camera and microphone access. Keep Safari open and the phone unlocked.
 4. **Record** with **Space** or the red button. Press again to stop. Click the thumbnail and choose **Pobierz wszystkie** (Download all) to copy the originals to your computer.
