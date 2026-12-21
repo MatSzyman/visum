@@ -67,7 +67,7 @@ test('GET /phone-qr.svg zwraca kod QR z adresem telefonu', async () => {
     const r = await request(app.port, '/phone-qr.svg');
     assert.equal(r.status, 200);
     assert.match(r.type, /image\/svg\+xml/);
-    assert.equal(r.body, await QRCode.toString(app.info.phoneUrl, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }));
+    assert.equal(r.body, await QRCode.toString(app.pairUrl, { type: 'svg', margin: 2, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }));
   } finally {
     await app.close();
   }

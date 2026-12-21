@@ -1,6 +1,7 @@
 {
-  "name": "iphone-camera-remote",
+  "name": "visum",
   "version": "1.0.0",
+  "license": "GPL-3.0-only",
   "private": true,
   "description": "Podgląd i zdalne sterowanie kamerą iPhone'a przez Wi-Fi (Safari + komputer)",
   "main": "desktop/main.js",
@@ -10,7 +11,8 @@
     "test:e2e": "node tests/run-e2e.mjs",
     "desktop": "electron .",
     "test:desktop": "node tests/desktop-smoke.mjs",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg --arm64 --x64"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
@@ -28,10 +30,11 @@
   },
   "build": {
     "appId": "pl.kamera-zdalna",
-    "productName": "Kamera zdalna",
+    "productName": "Visum",
     "directories": {
       "output": "dist"
     },
+    "extraResources": ["LICENSE"],
     "files": [
       "desktop/**/*",
       "!desktop/icon.png",
@@ -53,8 +56,40 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
-      "shortcutName": "Kamera zdalna",
-      "artifactName": "Kamera-zdalna-Setup-${version}.exe"
+      "shortcutName": "Visum",
+      "artifactName": "Visum-${version}-win-${arch}.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "desktop/icon.icns",
+      "category": "public.app-category.video",
+      "identity": null,
+      "artifactName": "Visum-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Visum connects to your iPhone over local Wi-Fi."
+      }
+    },
+    "dmg": {
+      "title": "Visum ${version} (${arch})",
+      "window": {
+        "width": 540,
+        "height": 360
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 165
+        },
+        {
+          "x": 400,
+          "y": 165,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     }
-  }
+  },
+  "author": "MatSzyman"
 }

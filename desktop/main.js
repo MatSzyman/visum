@@ -1,4 +1,4 @@
-// Kamera zdalna — aplikacja desktopowa (Electron): serwer w tle + okno bez ramki w kształcie telefonu.
+// Visum — aplikacja desktopowa (Electron): serwer w tle + okno bez ramki w kształcie telefonu.
 // Uruchom z kodu: npm run desktop. Instalator: npm run dist.
 'use strict';
 const crypto = require('crypto');
@@ -8,7 +8,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, screen, session, shell } = re
 const { CONFIG_DIR } = require('../server/config');
 
 // Dane Chromium obok ustawień aplikacji; blokada jednej instancji też korzysta z tego folderu.
-app.setName('Kamera zdalna');
+app.setName('Visum');
 app.setPath('userData', path.join(CONFIG_DIR, 'electron'));
 
 // Okno ma stały układ (w jednostkach „punktów” strony): telefon 428×900 + margines na cień z lewej, u góry
@@ -17,7 +17,7 @@ app.setPath('userData', path.join(CONFIG_DIR, 'electron'));
 const LOGICAL_W = 474, LOGICAL_H = 920;
 const DEFAULT_PERCENT = 80, MIN_PERCENT = 50, MAX_PERCENT = 150;
 const WINDOW_FILE = path.join(CONFIG_DIR, 'window.json');
-const ICON = path.join(__dirname, 'icon.ico');
+const ICON = path.join(__dirname, process.platform === 'darwin' ? 'icon.icns' : 'icon.ico');
 
 let win = null;
 let backend = null; // { port, cert, close() } z server/index.js
@@ -96,7 +96,7 @@ function createWindow(origin) {
     hasShadow: false,
     resizable: false,      // okna przezroczystego w Windows i tak nie da się rozciągać
     maximizable: false,
-    title: 'Kamera zdalna',
+    title: 'Visum',
     icon: ICON,
     show: false,
     webPreferences: {
@@ -137,7 +137,7 @@ function trustOwnCertificate() {
 }
 
 function lockDownPermissions(origin) {
-  // Pulpit niczego nie potrzebuje poza pełnym ekranem kadru (klawisz F).
+  // Pulpit niczego nie potrzebuje poza pełnym ekranem kadru (dwuklik).
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) =>
     callback(permission === 'fullscreen' && String(details.requestingUrl).startsWith(`${origin}/`)));
 }
@@ -172,7 +172,7 @@ async function boot() {
   } catch (e) {
     const busy = e.code === 'EADDRINUSE';
     dialog.showErrorBox(
-      'Kamera zdalna',
+      'Visum',
       busy
         ? `Port ${e.port || 8443} jest zajęty. Prawdopodobnie działa już druga kopia aplikacji albo „npm start”. Zamknij ją i uruchom aplikację ponownie.\n\nPort musi zostać ten sam, bo iPhone trzyma nagrane ujęcia pod tym adresem.`
         : `Nie udało się uruchomić serwera:\n${e.message}`,

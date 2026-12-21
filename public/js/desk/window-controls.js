@@ -55,7 +55,7 @@ export function initWindowControls() {
 
   addEventListener('resize', render);
 
-  // Ctrl + kółko myszy, Ctrl + / Ctrl − / Ctrl 0
+  // Ctrl + kółko myszy
   let wheelAt = 0;
   addEventListener('wheel', (e) => {
     if (!e.ctrlKey) return;
@@ -64,11 +64,5 @@ export function initWindowControls() {
     wheelAt = Date.now();
     step(e.deltaY < 0 ? 1 : -1, true);
   }, { passive: false });
-  document.addEventListener('keydown', (e) => {
-    if (!e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key === '+' || e.key === '=') { e.preventDefault(); step(1, true); }
-    else if (e.key === '-' || e.key === '_') { e.preventDefault(); step(-1, true); }
-    else if (e.key === '0') { e.preventDefault(); resize(app.defaultScale || 80, true); }
-  });
   render();
 }

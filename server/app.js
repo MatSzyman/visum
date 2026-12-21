@@ -1,7 +1,8 @@
 // Obsługa żądań HTTP: API + pliki strony.
 const { SUGGESTED_DIR } = require('./config');
 const { getDownloadDir } = require('./settings');
-const { sendJSON } = require('./http-utils');
+const { createPairing } = require('./pairing');
+const { sendJSON, isLocal } = require('./http-utils');
 const { serveStatic } = require('./static');
 const { handleUpload } = require('./uploads');
 const { createFolderHandlers } = require('./folders');
@@ -38,7 +39,7 @@ async function handlePhoneQr(res, info) {
 
 // info: adresy do wyświetlenia na pulpicie ({ phoneUrl, deskUrl, otherIps }); może być uzupełniane po starcie.
 // folderTools: opcjonalne { pickFolder, openFolder } zamiast okien systemowych.
-function createHandler(info, folderTools) {
+function createHandler(info, folderTools, pairing = createPairing()) {
   const { handleChooseFolder, handleOpenFolder } = createFolderHandlers(folderTools);
   const PROTECTED = {
     '/upload': handleUpload,
@@ -47,15 +48,22 @@ function createHandler(info, folderTools) {
   };
 
   return function handle(req, res) {
-    const url = new URL(req.url, 'https://x');
+    let url;
+    try { url = new URL(req.url, 'https://x'); } catch { return res.writeHead(400).end(); }
+    const local = isLocal(req);
+    if (local && req.headers.host && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.host)) return res.writeHead(403).end();
+    if (!local && ['/info', '/phone-qr.svg', '/desk', '/desk.html'].includes(url.pathname)) return res.writeHead(403).end();
+    if (url.pathname === '/phone-qr.svg') res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     const post = req.method === 'POST';
 
+    if (post && url.pathname === '/pair') return pairing.pair(req, res);
+    if (post && !pairing.phone(req)) return res.writeHead(403).end();
     if (post && url.pathname === '/log') return handleLog(req, res);
-    if (post && PROTECTED[url.pathname]) {
+    if (post && Object.hasOwn(PROTECTED, url.pathname)) {
       if (req.headers[APP_HEADER] !== '1') return res.writeHead(403).end();
       return PROTECTED[url.pathname](req, res, url);
     }
-    if (url.pathname === '/phone-qr.svg' && info.phoneUrl) return handlePhoneQr(res, info);
+    if (url.pathname === '/phone-qr.svg' && info.phoneUrl) return handlePhoneQr(res, { phoneUrl: pairing.url(info.phoneUrl) });
     if (url.pathname === '/info') {
       return sendJSON(res, 200, { ...info, downloadDir: getDownloadDir(), suggestedDir: SUGGESTED_DIR });
     }

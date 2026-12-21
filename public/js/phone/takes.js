@@ -6,7 +6,7 @@ import { S } from './state.js';
 import { log } from './log.js';
 import * as store from './store.js';
 import { resumePreview } from './preview.js';
-import { sendState } from './status.js';
+import { sendState, updateStatus } from './status.js';
 
 export async function refreshTakes() {
   S.takes = (await store.listTakes()).filter((t) => t.complete);
@@ -26,6 +26,7 @@ export async function refreshTakes() {
     S.storageInfo = await navigator.storage?.estimate?.();
   } catch {}
   renderTakes();
+  updateStatus();
   sendState();
 }
 

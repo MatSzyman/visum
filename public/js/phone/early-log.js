@@ -34,5 +34,3 @@ window.addEventListener('unhandledrejection', function (e) {
   window.__phoneLog('error', 'unhandledrejection ' + m);
   showError(m);
 });
-
-window.__phoneLog('info', 'strona telefonu załadowana: ' + navigator.userAgent);

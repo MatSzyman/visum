@@ -1,6 +1,7 @@
-// Kamera zdalna — serwer HTTPS + sygnalizacja WebSocket.
+// Visum — serwer HTTPS + sygnalizacja WebSocket.
 // Uruchom: npm start   →  otwórz adres na iPhonie (Safari) i na komputerze.
 // Aplikacja desktopowa (desktop/main.js) woła start() z kodu; `node server/index.js` startuje sam.
+const { createPairing } = require('./pairing');
 const https = require('https');
 const { PORT } = require('./config');
 const { allIPv4, primaryIPv4 } = require('./network');
@@ -11,9 +12,9 @@ const { attachSignaling } = require('./signaling');
 function printBanner(info) {
   const line = '─'.repeat(56);
   console.log(line);
-  console.log(' iPhone Camera Remote działa');
+  console.log(' Visum działa');
   console.log(line);
-  console.log(` iPhone (Safari):  ${info.phoneUrl}`);
+  console.log(` Zeskanuj QR z pulpitu. Adres do sprawdzenia: ${info.phoneUrl}`);
   console.log(` Komputer:         ${info.deskUrl}`);
   if (info.otherIps.length) {
     console.log(` Inne adresy tego komputera: ${info.otherIps.join(', ')}`);
@@ -36,9 +37,10 @@ async function start({ port = PORT, pickFolder, openFolder } = {}) {
   const info = { phoneUrl: '', deskUrl: '', otherIps: ips.filter((ip) => ip !== primary) };
 
   const tls = await loadCert(ips);
-  const server = https.createServer(tls, createHandler(info, { pickFolder, openFolder }));
+  const pairing = createPairing();
+  const server = https.createServer(tls, createHandler(info, { pickFolder, openFolder }, pairing));
   server.requestTimeout = 0; // długie nagrania wysyłają się dłużej niż domyślne 5 min
-  const signaling = attachSignaling(server);
+  const signaling = attachSignaling(server, pairing);
 
   try {
     await new Promise((resolve, reject) => {
@@ -59,7 +61,7 @@ async function start({ port = PORT, pickFolder, openFolder } = {}) {
     server.close(() => resolve());
     server.closeAllConnections();
   }));
-  return { server, info, cert: String(tls.cert), port: actual, close };
+  return { server, info, get pairUrl() { return pairing.url(info.phoneUrl); }, cert: String(tls.cert), port: actual, close };
 }
 
 module.exports = { start, printBanner };

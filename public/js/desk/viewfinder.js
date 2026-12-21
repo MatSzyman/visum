@@ -63,6 +63,9 @@ export function initViewfinder() {
   fitDevice();
   $('#remoteVideo').addEventListener('resize', fitOverlays);
   $('#remoteVideo').addEventListener('loadedmetadata', fitOverlays);
+  $('#stage').addEventListener('dblclick', (e) => {
+    if (!e.target.closest('button, input, select, .sheet')) toggleFullscreen();
+  });
   document.addEventListener('fullscreenchange', fitOverlays);
   new ResizeObserver(fitOverlays).observe($('#stage'));
 }

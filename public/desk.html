@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kamera — pulpit</title>
+  <title>Visum — pulpit</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/desk.css">
@@ -42,7 +42,7 @@
           <!-- uchwyty do przesuwania okna aplikacji (tylko w aplikacji desktopowej) -->
           <i class="drag-strip top-l"></i><i class="drag-strip top-r"></i><i class="drag-strip bottom"></i>
 
-          <button class="island" id="island" title="Stan połączenia — kliknij, aby otworzyć dziennik (L)">
+          <button class="island" id="island" title="Stan połączenia — kliknij, aby otworzyć dziennik">
             <i class="status-dot" id="statusDot"></i>
           </button>
 
@@ -68,7 +68,7 @@
               <h2>Czekam na telefon</h2>
               <img class="qr" src="/phone-qr.svg" width="164" height="164" alt="Kod QR z adresem dla iPhone'a">
               <p class="qr-caption">Zeskanuj aparatem iPhone'a</p>
-              <p class="alt">Albo wpisz w Safari:</p>
+              <p class="alt">Sprawdź adres w Safari:</p>
               <p class="url" id="phoneUrl">…</p>
               <p class="hint">Potem stuknij „Uruchom kamerę”. Przy ostrzeżeniu o certyfikacie: „Pokaż szczegóły” → „odwiedź tę witrynę”.</p>
             </div>
@@ -141,10 +141,10 @@
             <div class="sheet-head"><b>Dziennik</b> <span class="muted" id="statusText"></span></div>
             <div class="phone-link">
               <img class="qr" src="/phone-qr.svg" width="72" height="72" alt="Kod QR z adresem dla iPhone'a" loading="lazy">
-              <p>Podłącz telefon ponownie: zeskanuj kod aparatem iPhone'a albo wpisz w Safari<br><b id="logPhoneUrl">…</b></p>
+              <p>Podłącz telefon ponownie: zeskanuj kod aparatem iPhone'a i sprawdź adres<br><b id="logPhoneUrl">…</b></p>
             </div>
             <ul class="log" id="logList"></ul>
-            <p class="sheet-note">Skróty: spacja — nagrywanie · G siatka · M lustro · F pełny ekran · L dziennik · Esc zamknij</p>
+            <p class="sheet-note">Spacja rozpoczyna i zatrzymuje nagrywanie.</p>
           </div>
         </div>
       </div>

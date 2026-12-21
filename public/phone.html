@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0d0f12">
-  <title>Kamera — telefon</title>
+  <meta name="theme-color" content="#030405">
+  <title>Visum — telefon</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/phone.css">
@@ -13,20 +13,38 @@
   <script src="js/phone/early-log.js"></script>
 </head>
 <body class="phone">
-  <section id="startScreen" class="start">
-    <h1>Kamera zdalna</h1>
-    <p>Ten telefon będzie kamerą. Sterujesz nim z komputera.</p>
-    <button id="startBtn" class="big">Uruchom kamerę</button>
-    <p class="hint">Safari zapyta o dostęp do kamery i mikrofonu, zezwól.</p>
-    <p id="startError" class="error"></p>
-  </section>
-
-  <section id="mainScreen" class="main hidden">
-    <div class="phone-preview">
-      <video id="localVideo" playsinline muted autoplay></video>
-      <div id="recBadge" class="rec-badge hidden"><span class="dot"></span> REC <span id="recTime">0:00</span></div>
-    </div>
-
+  <video id="localVideo" playsinline muted autoplay></video>
+  <main id="stage">
+    <button id="lens" aria-label="Podgląd kamery" aria-pressed="false" disabled>
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+        <rect x="17" y="29" width="46" height="42" rx="11"/>
+        <path d="M63 44 79 34Q84 31 84 37V63Q84 69 79 66L63 56Z"/>
+        <circle cx="30" cy="42" r="3" fill="currentColor" stroke="none"/>
+      </svg>
+      <span id="recTime"></span>
+    </button>
+    <section id="startScreen">
+      <h1>Visum</h1>
+      <p>Zezwól Safari na dostęp do kamery i mikrofonu.</p>
+      <button id="startBtn" class="big">Uruchom kamerę</button>
+      <p id="startError" class="error" role="alert"></p>
+    </section>
+    <section id="mainScreen" class="hidden">
+      <h1 id="summary" role="status">Łączenie…</h1>
+      <p id="warning" role="alert"></p>
+      <button id="notice" class="hidden" aria-label="Ukryj komunikat"></button>
+      <nav>
+        <button id="gallery">Ujęcia <span id="takesCount"></span></button>
+        <button id="previewBtn">Podgląd</button>
+        <button id="info" aria-label="Diagnostyka">•••</button>
+      </nav>
+    </section>
+  </main>
+  <aside id="sheet" class="hidden" aria-label="Panel telefonu">
+    <div>
+      <button id="closeSheet">Zamknij</button>
+      <section id="details">
+        <h2>Diagnostyka</h2>
     <div class="status-grid">
       <div>Komputer: <b id="stSignal">…</b></div>
       <div>Podgląd: <b id="stPeer">…</b></div>
@@ -36,14 +54,18 @@
       <div class="full">Ostatni błąd: <span id="lastError" class="error"></span></div>
     </div>
 
+      </section>
+      <section id="library">
     <div class="takes-head">
-      <h2>Ujęcia <span id="takesCount"></span></h2>
+      <h2>Ujęcia</h2>
       <button id="saveAllBtn" class="primary" disabled>Zapisz wszystkie</button>
     </div>
     <p class="hint">„Zapisz” otwiera menu udostępniania, wybierz „Zapisz wideo”, a film trafi do Zdjęć.</p>
     <ul id="takesList" class="takes"></ul>
     <button id="deleteSavedBtn" class="ghost hidden">Usuń zapisane ujęcia z tej strony</button>
-  </section>
+      </section>
+    </div>
+  </aside>
 
   <script type="module" src="js/phone/main.js"></script>
 </body>

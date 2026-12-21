@@ -35,6 +35,39 @@ export function sendState() {
 
 const PEER_PL = { new: 'łączę…', connecting: 'łączę…', connected: 'działa', disconnected: 'przerwany', failed: 'błąd', closed: 'zamknięty' };
 
+export function updateSummary() {
+  const { signal, deskPresent, pc, videoTrack, audioTrack, storageInfo, uploadPct, rec } = S;
+  const connected = signal?.open && deskPresent;
+  const alerts = [];
+  if (signal?.replaced) alerts.push('Inna karta przejęła kamerę');
+  else if (signal && !signal.open) alerts.push('Przywracanie połączenia…');
+  else if (S.recorder && !connected) alerts.push('Brak połączenia z komputerem');
+  else if (connected && ['failed', 'disconnected'].includes(pc?.connectionState)) alerts.push('Przerwano podgląd na komputerze');
+  if (videoTrack?.readyState !== 'live' || videoTrack.muted) alerts.push('Kamera niedostępna');
+  if (audioTrack?.readyState !== 'live' || audioTrack.muted) alerts.push('Mikrofon niedostępny');
+  if (storageInfo?.quota && storageInfo.quota - storageInfo.usage < 512 * 1024 ** 2) alerts.push('Mało miejsca na ujęcia');
+
+  let mode = connected ? 'ready' : 'waiting';
+  let title = connected ? 'Kamera połączona' : 'Oczekiwanie na komputer';
+  if (S.recorder) {
+    title = rec?.startedAt ? 'Nagrywanie' : 'Uruchamianie nagrania…';
+    $('#recTime').textContent = rec?.startedAt ? fmtDuration(Date.now() - rec.startedAt) : '';
+  } else if (alerts.length) {
+    mode = 'warning';
+    title = alerts.shift();
+  } else if (uploadPct != null) {
+    mode = 'upload';
+    title = 'Przesyłanie · ' + uploadPct + '%';
+  }
+  document.body.dataset.mode = mode;
+  for (const [id, value] of [['#summary', title], ['#warning', alerts.join('\n')]]) {
+    if ($(id).textContent !== value) {
+      $(id).textContent = value;
+      $('#stage').classList.remove('idle');
+    }
+  }
+}
+
 export function updateStatus() {
   const { videoTrack, audioTrack, pc, deskPresent } = S;
   $('#stSignal').textContent = S.signal?.open ? (deskPresent ? 'połączony' : 'czekam na pulpit') : 'brak połączenia z serwerem';
@@ -44,7 +77,7 @@ export function updateStatus() {
     : '–';
   $('#stMic').textContent = audioTrack ? `${audioTrack.label || 'domyślny'}${audioTrack.readyState === 'ended' ? ' (nie działa)' : ''}` : 'brak';
   $('#stStorage').textContent = S.storageInfo ? `${fmtBytes(S.storageInfo.usage)} / ${fmtBytes(S.storageInfo.quota)}` : '–';
-  $('#recBadge').classList.toggle('hidden', !S.recorder);
+  updateSummary();
   document.body.classList.toggle('recording', !!(S.recorder && S.rec?.startedAt));
 }
 
@@ -59,5 +92,5 @@ export function startStatusTimers() {
     if (S.rec?.startedAt) $('#recTime').textContent = fmtDuration(Date.now() - S.rec.startedAt);
   }, 250);
   // puls stanu co 2 s — pulpit pozna, że telefon żyje
-  setInterval(sendState, 2000);
+  setInterval(() => { updateSummary(); sendState(); }, 2000);
 }

@@ -16,7 +16,7 @@ export function renderStatus() {
   if (state === 'ok' && isRecording()) state = 'rec';
   $('#statusDot').className = `status-dot ${state}`;
   const text = parts.join(' · ');
-  $('#island').title = `${text}\nKliknij, aby otworzyć dziennik (L)`;
+  $('#island').title = `${text}\nKliknij, aby otworzyć dziennik`;
   $('#statusText').textContent = text;
 
   const showPlaceholder = !(cs === 'connected' && $('#remoteVideo').srcObject);

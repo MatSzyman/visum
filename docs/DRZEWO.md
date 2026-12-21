@@ -9,17 +9,27 @@ Do szybkiego wyszukiwania użyj np. `rg -n -i 'kamera|zoom' docs/DRZEWO.md`.
 .gitignore                   Lokalne dane i wyniki narzędzi
 AGENTS.md                    Zasady pracy i aktualizacji dokumentacji
 CLAUDE.md                    Wspólne instrukcje dla Claude Code
-README.md                    Uruchamianie, obsługa i diagnostyka
-package.json                 Skrypty npm, zależności i instalator NSIS
+LICENSE                      GNU GPL v3
+README.md                    Przewodnik angielski
+README.pl.md                 Przewodnik polski
+SECURITY.md                  Bezpieczeństwo i zgłoszenia
+package.json                 Skrypty npm, zależności i instalatory NSIS i DMG
 package-lock.json            Wersje zależności dla npm ci
 docs/
   ARCHITEKTURA.md            Funkcje, przepływ danych, interfejsy i testy
   DRZEWO.md                  Ten indeks plików
+  DEVELOPMENT.md             Budowanie i diagnostyka
+  visum.png                  Pulpit z symulowanym obrazem
+  safari-en.svg              Schemat ostrzeżenia Safari po angielsku
+  safari-pl.svg              Schemat ostrzeżenia Safari po polsku
+  ROADMAP.md                 Plan kolejnych wydań
 desktop/
+  icon.icns                  Ikona macOS
   main.js                    Proces główny Electrona, serwer, okno, TLS i IPC
   preload.js                 Most window.kameraDesktop do sterowania oknem
   icon.ico                   Ikona Windows dla okna i instalatora
 server/
+  pairing.js                 Jednorazowy kod QR i sesja telefonu
   index.js                   start(), close(), nasłuch HTTPS i adresy w konsoli
   config.js                  Port, katalogi, dozwolone rozszerzenia wideo
   network.js                 Adresy IPv4 i wybór IP do kodu QR
@@ -41,7 +51,7 @@ public/
   css/
     base.css                 Wspólne kolory, przyciski i okna dialogowe
     chooser.css              Wybór urządzenia
-    phone.css                Wygląd strony kamery
+    phone.css                Animowany ekran stanu kamery i wysuwany panel
     desk.css                 Kadr, obudowa, panele i tryb html.in-app
   js/
     index.js                 Podświetlenie roli pasującej do urządzenia
@@ -77,8 +87,8 @@ public/
       status.js              Stan łącza, parametry obrazu i miernik dźwięku
       log.js                 Dziennik i ostrzeżenia nad kadrem
       viewfinder.js          Skala kadru, nakładki, lustro i pełny ekran
-      window-controls.js     Przyciski okna, skala i skróty Ctrl w Electronie
-      keyboard.js            Skróty pulpitu i obsługa Esc
+      window-controls.js     Przyciski okna, skala i kółko myszy w Electronie
+      keyboard.js            Spacja i obsługa Esc
       constants.js           Formaty, etykiety, kafelki i rozpoznawanie obiektywów
       icons.js               Odwołania do SVG i ikona zestawu kamer
       lenses.js              Wybór obiektywu, przód/tył i pasek zoomu
@@ -101,14 +111,14 @@ tests/
     press-folder-dialog.ps1  Obsługa okna Windows w wariancie --real-folder-dialog
 tools/
   check-tree.mjs             Porównanie tego indeksu z listą plików Gita
-  make-icon.mjs              Renderowanie favicon.svg do wielorozmiarowego ICO
+  make-icon.mjs              Renderowanie favicon.svg do ICO i ICNS
 ```
 
 ## Poza indeksem
 
 Git pomija zależności (`node_modules/`), instalatory i rozpakowane wersje (`dist/`),
 zrzuty testowe (`tests/output/`), stare certyfikaty lokalne (`certs/`), materiały
-robocze (`.superpowers/`) i generowany podgląd ikony (`desktop/icon.png`).
+robocze (`.superpowers/`, `docs/ikony/`) i generowany podgląd ikony (`desktop/icon.png`).
 Bieżące ustawienia i klucze znajdują się w [profilu użytkownika](ARCHITEKTURA.md#dane-i-ustawienia).
 
 Po zmianie listy plików uruchom `node tools/check-tree.mjs` w katalogu repozytorium.

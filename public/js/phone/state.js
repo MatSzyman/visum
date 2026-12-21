@@ -36,6 +36,7 @@ export const S = {
   takes: [], // ukończone ujęcia z IndexedDB
   files: new Map(), // id → File gotowy do udostępnienia
   storageInfo: null,
+  uploadPct: null,
   wakeLock: null,
   deskPresent: false,
   signal: null,

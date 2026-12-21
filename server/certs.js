@@ -22,7 +22,7 @@ async function loadCert(ips) {
 
   const notAfter = new Date();
   notAfter.setDate(notAfter.getDate() + 365);
-  const pems = await selfsigned.generate([{ name: 'commonName', value: 'iPhone Camera Remote' }], {
+  const pems = await selfsigned.generate([{ name: 'commonName', value: 'Visum' }], {
     keySize: 2048,
     algorithm: 'sha256',
     notAfterDate: notAfter,

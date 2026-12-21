@@ -157,6 +157,14 @@ check('podgląd połączony', await until(desk, () => document.querySelector('#p
 await sleep(1500);
 await shot(desk, '2-podglad');
 await shot(phone, 'p1-telefon');
+check('telefon: kamera połączona', await until(phone, () => document.body.dataset.mode === 'ready'));
+await phone.click('#lens');
+check('telefon: podgląd po dotknięciu', await phone.evaluate(() => document.body.classList.contains('preview')));
+await phone.click('#previewBtn');
+await phone.click('#info');
+check('telefon: diagnostyka', await phone.$eval('#details', e => !!e.offsetHeight));
+await phone.$eval('#sheet > div', async panel => { await Promise.all(panel.getAnimations().map(a => a.finished)); });
+await phone.click('#closeSheet');
 await checkLayout(desk, 'podgląd');
 check('kropka stanu zielona', (await desk.$eval('#statusDot', (e) => e.className)).includes('ok'));
 
@@ -244,6 +252,7 @@ await sleep(300);
 // ---------- nagrywanie ----------
 
 await desk.keyboard.press('Space');
+check('telefon: licznik po potwierdzeniu REC', await until(phone, () => document.body.classList.contains('recording') && !!document.querySelector('#recTime').textContent));
 check('spacja startuje nagrywanie', await until(desk, () => document.body.classList.contains('recording')));
 await sleep(3200);
 await shot(desk, '6-nagrywanie');
@@ -367,6 +376,8 @@ await desk.keyboard.press('Escape');
 // ---------- strona telefonu: lista ujęć i usuwanie przez okno w aplikacji ----------
 
 for (let i = 0; i < 3; i++) await recordTake(desk, 1600);
+await phone.click('#gallery');
+await sleep(300);
 check('telefon: 3 ujęcia na liście', await until(phone, () => document.querySelectorAll('#takesList li:not(.empty)').length === 3, null, 10000));
 await shot(phone, 'p2-telefon-ujecia');
 await phone.evaluate(() => [...document.querySelectorAll('#takesList li button')].find((b) => b.textContent === 'Usuń').click());
@@ -393,10 +404,10 @@ await desk.keyboard.press('Escape');
 
 // ---------- dziennik ----------
 
-await desk.keyboard.press('l');
+await desk.click('#island');
 await sleep(400);
 await shot(desk, '10-dziennik');
-check('L otwiera dziennik', await desk.$eval('#logSheet', (e) => !e.classList.contains('hidden')));
+check('Kliknięcie wskaźnika otwiera dziennik', await desk.$eval('#logSheet', (e) => !e.classList.contains('hidden')));
 await desk.keyboard.press('Escape');
 
 // ---------- rozmiary okna ----------

@@ -398,7 +398,7 @@ html.in-app .scale-pop button {
 html.in-app .scale-pop button:hover { background: rgba(255, 255, 255, .14); }
 html.in-app .scale-pop button:disabled { opacity: .3; cursor: default; background: transparent; }
 html.in-app .scale-pop #scaleValue { min-width: 54px; font-size: 14px; font-variant-numeric: tabular-nums; }
-/* krótka informacja o rozmiarze po skrócie klawiszowym */
+/* krótka informacja o rozmiarze po użyciu kółka myszy */
 html.in-app .scale-toast {
   display: block; position: absolute; left: 214px; top: 64px; transform: translateX(-50%); z-index: 6; pointer-events: none;
   padding: 7px 14px; border-radius: 16px; background: rgba(28, 28, 30, .95); color: #fff; font: 600 15px/1 var(--sf);

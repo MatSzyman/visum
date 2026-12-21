@@ -1,4 +1,4 @@
-# Praca w repozytorium Kamera zdalna
+# Praca w repozytorium Visum
 
 ## Zacznij od właściwego pliku
 
@@ -26,3 +26,14 @@
 
 1. Uruchom `node tools/check-tree.mjs` i `npm test`. Po zmianach interfejsu lub komunikacji dodaj `npm run test:e2e`, po zmianach okna lub startu Electrona także `npm run test:desktop`. Uruchamiaj je kolejno, E2E czyści katalog zrzutów.
 2. Sprawdź `git diff --check`, `git diff --cached --check` i zakres zmian. Podaj wyniki oraz czego nie udało się sprawdzić. Test z symulowaną kamerą nie weryfikuje zachowania Safari na iPhonie.
+
+## Jak samodzielnie wygenerować nowe EXE?
+
+Po każdej zmianie kodu wystarczy uruchomić w terminalu projektu:
+
+npm run dist
+
+Jeżeli chcesz również zwiększyć numer wersji z 1.0.0 na 1.0.1:
+
+npm version patch --no-git-tag-version
+npm run dist

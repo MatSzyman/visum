@@ -41,7 +41,7 @@ export class Signal {
     ws.onclose = (ev) => {
       if (this.ws !== ws) return;
       this.onStatus('closed', ev.code);
-      if (!this.replaced) this.scheduleReconnect();
+      if (!this.replaced && ev.code !== 1008) this.scheduleReconnect();
     };
     ws.onerror = () => {};
   }

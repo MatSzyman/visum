@@ -1,4 +1,4 @@
-// Dziennik (klawisz L) i pasek ostrzeżeń nad kadrem.
+// Dziennik i pasek ostrzeżeń nad kadrem.
 import { $, el } from '../shared/dom.js';
 import { fitOverlays } from './viewfinder.js';
 

@@ -46,7 +46,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const env = { ...process.env, APPDATA: path.join(WORK, 'appdata'), XDG_CONFIG_HOME: path.join(WORK, 'appdata'), PORT: String(PORT), DOWNLOAD_DIR: path.join(WORK, 'downloads') };
 delete env.ELECTRON_RUN_AS_NODE;
-// KAMERA_EXE="dist/win-unpacked/Kamera zdalna.exe" npm run test:desktop sprawdza spakowaną wersję (asar, certyfikat w profilu)
+// KAMERA_EXE="dist/win-unpacked/Visum.exe" npm run test:desktop sprawdza spakowaną wersję (asar, certyfikat w profilu)
 const PACKED = process.env.KAMERA_EXE ? path.resolve(ROOT, process.env.KAMERA_EXE) : null;
 const launch = () => spawn(PACKED || electronPath, PACKED ? [`--remote-debugging-port=${DEBUG_PORT}`] : [`--remote-debugging-port=${DEBUG_PORT}`, ROOT], { env, stdio: ['ignore', 'pipe', 'pipe'] });
 
@@ -109,7 +109,7 @@ try {
   await sleep(300);
   await page.screenshot({ path: path.join(OUT, '3-hover-minimalizuj.png') });
 
-  // skalowanie w procentach: przycisk rozmiaru, Ctrl + / − / 0, Ctrl + kółko; wszystko w telefonie rośnie razem z oknem
+  // skalowanie w procentach: przycisk rozmiaru, przyciski − / + / %, Ctrl + kółko; wszystko w telefonie rośnie razem z oknem
   const size = () => page.evaluate(() => ({ w: innerWidth, h: innerHeight, dev: document.querySelector('#device').getBoundingClientRect().width, pct: document.querySelector('#scaleValue').textContent }));
   const sizeIs = async (w) => { const ok = await waitFor(async () => (await size()).w === w, 5000); await sleep(200); return ok; }; // chwila na przeliczenie układu strony
   const at = (pct) => Math.round(474 * pct / 100);
@@ -126,36 +126,37 @@ try {
   await page.click('#scaleDown');
   check('„−” zmniejsza okno do 75%', !!(await sizeIs(at(75))), JSON.stringify(await size()));
   await page.mouse.move(180, 300);
-  for (let i = 0; i < 5; i++) { await page.keyboard.down('Control'); await page.keyboard.press('-'); await page.keyboard.up('Control'); await sleep(120); }
-  check('Ctrl i „−” zmniejsza okno do 50% i nie niżej', !!(await sizeIs(at(50))), JSON.stringify(await size()));
+  for (let i = 0; i < 5; i++) { await page.click('#scaleDown'); await sleep(120); }
+  check('„−” zmniejsza okno do 50% i nie niżej', !!(await sizeIs(at(50))), JSON.stringify(await size()));
   await page.screenshot({ path: path.join(OUT, '5-rozmiar-50.png') });
-  for (let i = 0; i < 14; i++) { await page.keyboard.down('Control'); await page.keyboard.press('='); await page.keyboard.up('Control'); await sleep(120); }
+  for (let i = 0; i < 14; i++) { await page.click('#scaleUp'); await sleep(120); }
   const top = await size();
-  check('Ctrl i „+” powiększa okno do 120% (po drodze nie wychodzi poza ekran)', top.w >= at(120), JSON.stringify(top));
+  check('„+” powiększa okno do 120% (po drodze nie wychodzi poza ekran)', top.w >= at(120), JSON.stringify(top));
   await page.screenshot({ path: path.join(OUT, '6-rozmiar-120.png') });
-  await page.keyboard.down('Control'); await page.keyboard.press('0'); await page.keyboard.up('Control');
-  check('Ctrl 0 przywraca 80%', !!(await sizeIs(at(80))), JSON.stringify(await size()));
+  await page.click('#scaleValue');
+  check('Kliknięcie procentu przywraca 80%', !!(await sizeIs(at(80))), JSON.stringify(await size()));
   await page.mouse.move(180, 300);
   await page.keyboard.down('Control');
   await page.mouse.wheel({ deltaY: -100 });
   await page.keyboard.up('Control');
   check('Ctrl + kółko w górę powiększa okno', !!(await sizeIs(at(85))), JSON.stringify(await size()));
-  await page.keyboard.down('Control'); await page.keyboard.press('0'); await page.keyboard.up('Control');
+  if (!await page.$('#scalePop.open')) await page.click('#winSize');
+  await page.click('#scaleValue');
   await sizeIs(at(80));
   await page.mouse.click(180, 300); // klik poza regulacją zamyka pigułkę
   check('klik poza regulacją zamyka ją', await page.evaluate(() => !document.querySelector('#scalePop').classList.contains('open')));
 
-  // pełny ekran kadru (klawisz F) i powrót do rozmiaru okna
+  // pełny ekran kadru i powrót do rozmiaru okna
   await page.mouse.move(180, 300);
-  await page.keyboard.press('f');
+  await page.click('#stage', { count: 2 });
   const fs1 = await waitFor(() => page.evaluate(() => !!document.fullscreenElement));
-  check('F: kadr na pełnym ekranie', !!fs1);
+  check('Dwuklik: kadr na pełnym ekranie', !!fs1);
   const big = await page.evaluate(() => [innerWidth, innerHeight]);
-  await page.keyboard.press('f');
+  await page.click('#stage', { count: 2 });
   const back = await waitFor(() => page.evaluate(() => !document.fullscreenElement));
   await sleep(500);
   const after = await page.evaluate(() => [innerWidth, innerHeight]);
-  check('F: powrót do rozmiaru okna', !!back && after[0] === geo.win[0] && after[1] === geo.win[1], `przed ${geo.win}, pełny ${big}, po ${after}`);
+  check('Dwuklik: powrót do rozmiaru okna', !!back && after[0] === geo.win[0] && after[1] === geo.win[1], `przed ${geo.win}, pełny ${big}, po ${after}`);
 
   // druga kopia aplikacji nie startuje drugiego serwera, tylko oddaje fokus pierwszej
   const second = launch();

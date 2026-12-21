@@ -26,8 +26,10 @@ Kolumna środkowa wskazuje pierwsze miejsce do otwarcia. Po nazwie funkcji możn
 | Folder docelowy i okno wyboru | `server/folders.js` → `createFolderHandlers` | `server/settings.js`, `server/folder-picker.js`, `desktop/main.js` |
 | Kadr, siatka, lustro, pełny ekran | `desk/viewfinder.js`, `desk/keyboard.js` | `desk/state.js`, `public/css/desk.css` |
 | Panele, przyciski i ikony | `public/desk.html`, `desk/sheets.js` | `desk/icons.js`, `public/css/desk.css`, `public/css/base.css` |
+| Ekran telefonu, podgląd i panel ujęć | `phone/main.js` → `initScreen` | `phone/status.js` → `updateSummary` pokazuje kolejno REC, ostrzeżenia, postęp z `phone/uploads.js` lub stan połączenia. Podczas REC ostrzeżenia pozostają pod licznikiem. Test E2E czeka na zakończenie animacji przed zamknięciem diagnostyki. Próg wolnego miejsca w limicie strony wynosi 512 MiB. |
 | Stan urządzeń i ostrzeżenia | `phone/status.js`, `desk/messages.js` | `phone/log.js`, `desk/log.js`, `desk/status.js` |
 | Skala, minimalizacja i zamknięcie okna | `desk/window-controls.js` → `desktop/preload.js` | `desktop/main.js`, `desk/viewfinder.js` |
+| Znak Visum | public/favicon.svg | Sygnał w kolorze Ametyst. tools/make-icon.mjs generuje ICO i ICNS. |
 | Ikona Windows i instalator | `package.json` → `build`, `tools/make-icon.mjs` | `public/favicon.svg`, `desktop/icon.ico` |
 
 ## Uruchamianie i połączenia
@@ -44,7 +46,7 @@ Pulpit  ←───────────────── WebRTC ───�
 Folder  ←── plik .part ── serwer  ←── POST /upload ─ telefon    kopia ujęcia
 ```
 
-- `server/index.js` udostępnia `start({ port, pickFolder, openFolder })`. Wynik zawiera `server`, `info`, `cert`, `port` i `close()`. Błąd nasłuchu odrzuca obietnicę. Zamknięcie zatrzymuje ping, rozłącza klientów i zwalnia port.
+- `server/index.js` udostępnia `start({ port, pickFolder, openFolder })`. Wynik zawiera `pairUrl` (adres z jednorazowym kodem tylko w pamięci serwera), `server`, `info`, `cert`, `port` i `close()`. Błąd nasłuchu odrzuca obietnicę. Zamknięcie zatrzymuje ping, rozłącza klientów i zwalnia port.
 - W Electronie `boot()` przekazuje własne funkcje wyboru i otwarcia folderu. Okno ładuje ten sam `/desk` co przeglądarka, przez `localhost`. Druga instancja przywraca istniejące okno.
 - Strony używają osobnych obiektów `S` w `state.js`. Na telefonie `want` opisuje żądany format i urządzenia, `advanced` ustawienia stosowane na żywo. Na pulpicie `S.phone` to ostatni stan z telefonu. Rzeczywiste parametry odczytuj z `settings`, dostępne opcje z `caps`.
 - Na telefonie klasyczny skrypt `early-log.js` poprzedza moduły ES i zgłasza też błędy ich ładowania. Po zgodzie na kamerę i mikrofon telefon uruchamia podgląd, sprawdza przerwane nagrania i dopiero wtedy łączy się z `/ws`.
@@ -64,12 +66,15 @@ Folder  ←── plik .part ── serwer  ←── POST /upload ─ telefon  
 | --- | --- |
 | `GET /`, `/phone`, `/desk`, `/favicon.ico` | Aliasy w `server/static.js`. Pliki strony muszą leżeć w `public/`. |
 | `GET /info` | Adresy telefonu i pulpitu, inne IP, wybrany i proponowany folder. |
-| `GET /phone-qr.svg` | Dynamiczny SVG z `info.phoneUrl`. Trasę uwzględnia test importów. |
+| `GET /phone-qr.svg` | Adres telefonu z jednorazowym kodem we fragmencie URL. Trasę uwzględnia test importów. |
+| POST /pair | Wymiana kodu z QR na sesję w server/pairing.js. |
 | `POST /log` | Diagnostyka telefonu w konsoli serwera. |
 | `POST /choose-folder`, `POST /open-folder` | Wymagają nagłówka aplikacji i połączenia z pętli zwrotnej komputera. |
 | `POST /upload?name=…` | Wymaga nagłówka aplikacji i folderu. Serwer przyjmuje MP4, MOV, WebM i M4V, zapisuje strumień do `.part` i zmienia nazwę po zakończeniu. |
 
-Nagłówek `X-Kamera-Zdalna: 1` definiuje klient w `public/js/shared/api.js`, a sprawdza `server/app.js`. Aplikacja nie uwierzytelnia urządzeń. Klient z dostępem do serwera może zająć rolę pulpitu i sterować telefonem, w tym zlecić usunięcie ujęć. Używaj zaufanej sieci lokalnej.
+Nagłówek X-Kamera-Zdalna chroni akcje przed żądaniami z obcych stron. Pulpit, QR, informacje o folderach i wybór katalogu wymagają pętli zwrotnej. Lokalny klient może również symulować telefon. Serwer odrzuca obce pochodzenie WebSocket i zmianę roli w trakcie połączenia.
+
+Serwer tworzy losowy kod przy każdym uruchomieniu. Telefon usuwa fragment z adresu i wymienia kod na ciasteczko sesyjne Secure, HttpOnly, SameSite=Strict. Tylko ta sesja ma z sieci dostęp do WSS, przesyłania nagrań i diagnostyki. Kolejne skanowanie działa z tym samym ciasteczkiem. Zmiana telefonu lub utrata ciasteczka wymaga ponownego uruchomienia Visum. Zamknięcie WSS z kodem 1008 zatrzymuje próby wznowienia i wyświetla na telefonie informację o nowym QR. Nie pokazuj QR osobom postronnym.
 
 ## Dane i ustawienia
 
@@ -86,6 +91,13 @@ Nagłówek `X-Kamera-Zdalna: 1` definiuje klient w `public/js/shared/api.js`, a 
 - Zachowaj zgodność `LOGICAL_W/H` w `desktop/main.js` i `APP_W/H` w `public/js/desk/viewfinder.js` (474 × 920 przy 100%). Skala rośnie co 5 punktów procentowych od 50% do 150%, z ograniczeniem do powierzchni ekranu. Domyślne 80% sprawdź też w `desktop/preload.js`.
 - `window.kameraDesktop` udostępnia `minimize()`, `close()`, `setScale()` i `defaultScale`. Proces główny sprawdza adres nadawcy IPC. Zachowaj `contextIsolation`, piaskownicę i wyłączoną integrację Node w oknie.
 - `trustOwnCertificate()` porównuje odcisk certyfikatu własnego serwera tylko dla `localhost` i `127.0.0.1`. Obejmuje HTTPS i WSS. `KAMERA_DEVTOOLS=1` otwiera narzędzia deweloperskie.
+
+Materiały w README obejmują zrzut pulpitu z symulowanym obrazem i dwa schematy Safari. Nie publikuj zrzutów zawierających kod parowania.
+
+## Visum na komputerze
+
+Spacja przełącza nagrywanie. Esc zamyka panel, dwuklik w kadr przełącza pełny ekran, a kliknięcie wskaźnika połączenia otwiera dziennik. Rozmiar zmieniają przyciski i Ctrl z kółkiem myszy.
+Zachowujemy appId, ścieżki profilu, port oraz bazę IndexedDB poprzednich wersji. Archiwum źródeł do wydania obejmuje pliki z indeksu docs/DRZEWO.md, bez danych lokalnych i wyników budowania. Paczki zawierają licencję GPL-3.0-only w zasobach aplikacji. Nowe certyfikaty mają nazwę Visum, a istniejące zachowują ważność. Instalator NSIS powstaje na Windows x64, obrazy DMG dla arm64 i x64 na macOS. Polecenia opisuje [instrukcja budowania](DEVELOPMENT.md).
 
 ## Weryfikacja zmian
 

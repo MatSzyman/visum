@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1032" height="186" viewBox="0 0 1032 186" font-family="Arial,sans-serif" text-anchor="middle">
+  <g transform="translate(172,0)">
+    <rect x="-166" y="6" width="332" height="174" rx="22" fill="#21192f"/>
+    <text x="-128" y="44" font-size="18" fill="#c6a9ff">01</text>
+    <g transform="translate(0,66)" stroke="#d3baff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="-32" y="-19" width="64" height="38" rx="6"/><path d="M-39 25H39M-12 0l8 8 16-17"/></g>
+    <rect x="-135" y="112" width="270" height="46" rx="23" fill="#44335e"/>
+    <text y="143" font-size="23" fill="white">Sprawdź adres</text>
+  </g>
+  <g transform="translate(516,0)">
+    <rect x="-166" y="6" width="332" height="174" rx="22" fill="#21192f"/>
+    <text x="-128" y="44" font-size="18" fill="#c6a9ff">02</text>
+    <g transform="translate(0,66)" stroke="#ffbf90" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-25 20L0-24 25 20ZM0-7V4M0 11v1"/></g>
+    <rect x="-135" y="112" width="270" height="46" rx="23" fill="#44335e"/>
+    <text y="143" font-size="23" fill="white">Pokaż szczegóły</text>
+  </g>
+  <g transform="translate(860,0)">
+    <rect x="-166" y="6" width="332" height="174" rx="22" fill="#21192f"/>
+    <text x="-128" y="44" font-size="18" fill="#c6a9ff">03</text>
+    <g transform="translate(0,66)" stroke="#d3baff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle r="23"/><path d="M-12 0l8 8 16-17"/></g>
+    <rect x="-135" y="112" width="270" height="46" rx="23" fill="#44335e"/>
+    <text y="143" font-size="23" fill="white">Odwiedź witrynę</text>
+  </g>
+</svg>

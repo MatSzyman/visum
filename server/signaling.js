@@ -1,5 +1,6 @@
 // Sygnalizacja WebSocket: jeden telefon i jeden pulpit. Serwer tylko przekazuje wiadomości między nimi.
 const { WebSocketServer } = require('ws');
+const { isLocal } = require('./http-utils');
 const { log } = require('./log');
 
 const peers = { phone: null, desk: null };
@@ -10,11 +11,15 @@ function send(ws, msg) {
   if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg));
 }
 
-function attachSignaling(server) {
+function attachSignaling(server, pairing) {
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 1 << 20 });
   wss.on('error', () => {}); // błędy serwera (np. zajęty port) obsługuje server.on('error')
 
   wss.on('connection', (ws, req) => {
+    const host = req.headers.host;
+    if ((req.headers.origin && req.headers.origin !== 'https://' + host) ||
+        (isLocal(req) && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host)) ||
+        !pairing.phone(req)) return ws.close(1008);
     ws.isAlive = true;
     ws.on('pong', () => { ws.isAlive = true; });
     let role = null;
@@ -23,7 +28,9 @@ function attachSignaling(server) {
       let msg;
       try { msg = JSON.parse(raw); } catch { return; }
 
-      if (msg.type === 'hello' && (msg.role === 'phone' || msg.role === 'desk')) {
+      if (!msg || typeof msg.type !== 'string') return;
+      if (msg.type === 'hello') {
+        if (role || !(msg.role === 'phone' || (msg.role === 'desk' && isLocal(req)))) return ws.close(1008);
         role = msg.role;
         const prev = peers[role];
         if (prev && prev !== ws) {
@@ -37,7 +44,7 @@ function attachSignaling(server) {
         return;
       }
 
-      if (!role) return;
+      if (!role || peers[role] !== ws) return;
       send(peers[other(role)], msg);
     });
 

@@ -4,6 +4,7 @@ import { S } from './state.js';
 import { log, warn } from './log.js';
 import * as store from './store.js';
 import { APP_HEADERS } from '../shared/api.js';
+import { updateSummary } from './status.js';
 import { refreshTakes } from './takes.js';
 
 const queue = [];
@@ -22,7 +23,11 @@ async function pump() {
       const id = queue.shift();
       const t = S.takes.find((x) => x.id === id);
       if (!t) continue;
-      const report = (m) => S.signal?.send({ type: 'upload', id, ...m });
+      const report = (m) => {
+        S.uploadPct = m.pct ?? null;
+        updateSummary();
+        S.signal?.send({ type: 'upload', id, ...m });
+      };
       try {
         report({ pct: 0 });
         const file = S.files.get(id) || new File([await store.getTakeBlob(t)], t.name, { type: t.mime.split(';')[0] });
