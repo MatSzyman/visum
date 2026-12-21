@@ -1,14 +1,33 @@
-**English** · [Polski](README.pl.md)
+<p align="center">
+  <img src="public/favicon.svg" width="96" alt="Visum">
+</p>
 
-![Visum — Download. Scan. Record. Desktop preview with a simulated camera feed.](docs/visum.png)
+<h1 align="center">Visum</h1>
 
-# Visum
+<p align="center">
+  <b>Control your iPhone camera from Windows or macOS over Wi-Fi.</b><br>
+  Frame the shot, adjust zoom, check audio levels and record. No account, cloud service or iPhone app required.
+</p>
 
-Control your iPhone camera from Windows or macOS over Wi-Fi. Frame the shot, adjust zoom, check audio levels and record. No account, cloud service or iPhone app required.
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-x64-382171?style=flat-square" alt="Windows x64">
+  <img src="https://img.shields.io/badge/macOS-Apple_Silicon_%C2%B7_Intel-6334CC?style=flat-square" alt="macOS Apple Silicon / Intel">
+  <img src="https://img.shields.io/badge/iPhone-Safari-8242D4?style=flat-square" alt="iPhone Safari">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-9852FA?style=flat-square" alt="GPLv3"></a>
+</p>
+
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="#first-connection-in-safari">First connection in Safari</a> ·
+  <a href="#your-recordings">Your recordings</a> ·
+  <a href="README.pl.md" lang="pl">Polski</a>
+</p>
+
+![Visum — Download. Scan. Record. A creator presenting a product in the camera preview.](docs/visum.png)
 
 ## Get started
 
-1. **Download** the installer from this repository’s **Releases** section when available. Choose Windows x64 (.exe), Mac Apple Silicon (.dmg, arm64) or Mac Intel (.dmg, x64). On Mac, drag Visum to Applications. [Run from source](docs/DEVELOPMENT.md).
+1. **Download** the installer from this repository’s [**Releases**](https://github.com/MatSzyman/visum/releases) section when available. Choose Windows x64 (.exe), Mac Apple Silicon (.dmg, arm64) or Mac Intel (.dmg, x64). On Mac, drag Visum to Applications. [Run from source](docs/DEVELOPMENT.md).
 2. **Scan** the QR code in Visum with your iPhone camera. Use the same trusted Wi-Fi network and open the link in Safari.
 3. **Connect** by tapping **Uruchom kamerę** (Start camera). Allow camera and microphone access. Keep Safari open and the phone unlocked.
 4. **Record** with **Space** or the red button. Press again to stop. Click the thumbnail and choose **Pobierz wszystkie** (Download all) to copy the originals to your computer.
@@ -23,8 +42,15 @@ Confirm if prompted. Wording varies by iOS version. To pair a different phone, r
 
 ## Your recordings
 
-Recordings stay in Safari until you copy them. On iPhone, open **Ujęcia** (Takes) and tap **Zapisz** (Save) to share a clip to Photos. **Back up clips before clearing Safari data or changing the computer’s IP address or port.** Earlier clips are tied to the original address and Safari profile.
+Recordings stay in Safari until you copy them. On iPhone, open **Ujęcia** (Takes) and tap **Zapisz** (Save) to share a clip to Photos.
 
-Visum encrypts the preview, commands and transfers. Keep the QR private and never expose the server to the internet. [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [GPLv3](LICENSE)
+> [!IMPORTANT]
+> **Back up clips before clearing Safari data or changing the computer’s IP address or port.** Earlier clips are tied to the original address and Safari profile.
+
+Visum encrypts the preview, commands and transfers. Keep the QR private and never expose the server to the internet.
+
+---
 
 The interface is in Polish. For development, use Node.js 24 and run `npm ci` followed by `npm run desktop`.
+
+[Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [GPLv3](LICENSE)

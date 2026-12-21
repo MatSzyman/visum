@@ -92,7 +92,7 @@ Serwer tworzy losowy kod przy każdym uruchomieniu. Telefon usuwa fragment z adr
 - `window.kameraDesktop` udostępnia `minimize()`, `close()`, `setScale()` i `defaultScale`. Proces główny sprawdza adres nadawcy IPC. Zachowaj `contextIsolation`, piaskownicę i wyłączoną integrację Node w oknie.
 - `trustOwnCertificate()` porównuje odcisk certyfikatu własnego serwera tylko dla `localhost` i `127.0.0.1`. Obejmuje HTTPS i WSS. `KAMERA_DEVTOOLS=1` otwiera narzędzia deweloperskie.
 
-Materiały w README obejmują zrzut pulpitu z symulowanym obrazem i dwa schematy Safari. Nie publikuj zrzutów zawierających kod parowania.
+Obie wersje README korzystają z ikony aplikacji (`public/favicon.svg`), odznak Shields.io i wspólnego banera (`docs/visum.png`) z twórczynią UGC w kadrze telefonu. Każda zawiera schemat Safari w swoim języku. Nie publikuj zrzutów zawierających kod parowania.
 
 ## Visum na komputerze
 

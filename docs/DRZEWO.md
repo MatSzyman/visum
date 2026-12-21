@@ -19,7 +19,7 @@ docs/
   ARCHITEKTURA.md            Funkcje, przepływ danych, interfejsy i testy
   DRZEWO.md                  Ten indeks plików
   DEVELOPMENT.md             Budowanie i diagnostyka
-  visum.png                  Pulpit z symulowanym obrazem
+  visum.png                  Baner Visum z twórczynią UGC
   safari-en.svg              Schemat ostrzeżenia Safari po angielsku
   safari-pl.svg              Schemat ostrzeżenia Safari po polsku
   ROADMAP.md                 Plan kolejnych wydań
