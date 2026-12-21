@@ -49,7 +49,6 @@ Folder  ←── plik .part ── serwer  ←── POST /upload ─ telefon  
 - `server/index.js` udostępnia `start({ port, pickFolder, openFolder })`. Wynik zawiera `pairUrl` (adres z jednorazowym kodem tylko w pamięci serwera), `server`, `info`, `cert`, `port` i `close()`. Błąd nasłuchu odrzuca obietnicę. Zamknięcie zatrzymuje ping, rozłącza klientów i zwalnia port.
 - W Electronie `boot()` przekazuje własne funkcje wyboru i otwarcia folderu. Okno ładuje ten sam `/desk` co przeglądarka, przez `localhost`. Druga instancja przywraca istniejące okno.
 - Strony używają osobnych obiektów `S` w `state.js`. Na telefonie `want` opisuje żądany format i urządzenia, `advanced` ustawienia stosowane na żywo. Na pulpicie `S.phone` to ostatni stan z telefonu. Rzeczywiste parametry odczytuj z `settings`, dostępne opcje z `caps`.
-- Na iPhonie pasek ujęć, podglądu i diagnostyki znajduje się u góry pod bezpiecznym marginesem ekranu. W podglądzie licznik nagrania jest pod paskiem.
 - Na telefonie klasyczny skrypt `early-log.js` poprzedza moduły ES i zgłasza też błędy ich ładowania. Po zgodzie na kamerę i mikrofon telefon uruchamia podgląd, sprawdza przerwane nagrania i dopiero wtedy łączy się z `/ws`.
 
 ## Komunikacja i nagrywanie
@@ -97,7 +96,7 @@ Materiały w README obejmują zrzut pulpitu z symulowanym obrazem i dwa schematy
 
 ## Visum na komputerze
 
-Spacja przełącza nagrywanie. Esc zamyka panel, dwuklik w kadr przełącza pełny ekran, a kliknięcie wskaźnika połączenia otwiera dziennik. Rozmiar zmieniają przyciski i Ctrl z kółkiem myszy.
+Spacja przełącza nagrywanie. Esc zamyka panel, dwuklik w kadr przełącza pełny ekran, a kliknięcie wskaźnika połączenia otwiera dziennik. U góry prawej krawędzi okna są przyciski minimalizacji, zmiany rozmiaru i zamknięcia. Panel skali otwiera się na wysokości zielonego przycisku. Rozmiar zmieniają przyciski i Ctrl z kółkiem myszy.
 Zachowujemy appId, ścieżki profilu, port oraz bazę IndexedDB poprzednich wersji. Archiwum źródeł do wydania obejmuje pliki z indeksu docs/DRZEWO.md, bez danych lokalnych i wyników budowania. Paczki zawierają licencję GPL-3.0-only w zasobach aplikacji. Nowe certyfikaty mają nazwę Visum, a istniejące zachowują ważność. Instalator NSIS powstaje na Windows x64, obrazy DMG dla arm64 i x64 na macOS. Polecenia opisuje [instrukcja budowania](DEVELOPMENT.md).
 
 ## Weryfikacja zmian

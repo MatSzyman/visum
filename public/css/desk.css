@@ -359,7 +359,7 @@ html.in-app .drag-strip.top-l { left: 0; }
 html.in-app .drag-strip.top-r { right: 0; }
 html.in-app .drag-strip.bottom { left: 0; right: 0; bottom: 0; height: 12px; }
 
-/* Przyciski okna: kolorowe kółka wystające z prawego boku, pod przyciskiem zasilania (ten ma top 250, wysokość 96). */
+/* Przyciski okna: kolorowe kółka wystające z prawego boku, nad przyciskiem zasilania. */
 html.in-app .wb {
   display: grid; place-items: center; position: absolute; left: 423px; width: 28px; height: 28px; padding: 0;
   border: 0; border-radius: 50%; cursor: pointer; z-index: 5; -webkit-app-region: no-drag;
@@ -369,9 +369,9 @@ html.in-app .wb {
 }
 html.in-app .wb::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; } /* większe pole klikania */
 html.in-app .wb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-html.in-app .wb-min { top: 372px; background: #ffbd2e; }
-html.in-app .wb-size { top: 412px; background: #28c840; }
-html.in-app .wb-close { top: 452px; background: #ff5f57; }
+html.in-app .wb-min { top: 48px; background: #ffbd2e; }
+html.in-app .wb-size { top: 88px; background: #28c840; }
+html.in-app .wb-close { top: 128px; background: #ff5f57; }
 html.in-app .wb:hover, html.in-app .wb:focus-visible { transform: scale(1.14); filter: brightness(1.1); color: rgba(0, 0, 0, .9); outline: 0; }
 html.in-app .wb:active { transform: scale(.94); }
 /* podpis po najechaniu: na brzegu ekranu, po lewej od kółka */
@@ -386,7 +386,7 @@ html.in-app .wb-size.open span { opacity: 0; }
 
 /* regulacja rozmiaru okna: pigułka nad brzegiem ekranu, na wysokości zielonego kółka */
 html.in-app .scale-pop {
-  position: absolute; right: 30px; top: 408px; z-index: 6; align-items: center; gap: 2px; height: 36px; padding: 3px;
+  position: absolute; right: 30px; top: 84px; z-index: 6; align-items: center; gap: 2px; height: 36px; padding: 3px;
   border-radius: 18px; background: rgba(28, 28, 30, .96); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .25), 0 4px 14px rgba(0, 0, 0, .55);
   -webkit-app-region: no-drag;
 }

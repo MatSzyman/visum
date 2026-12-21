@@ -89,16 +89,16 @@ try {
   check('tryb aplikacji włączony', await page.evaluate(() => document.documentElement.classList.contains('in-app') && !!window.kameraDesktop));
   check('/info odpowiada', !!(await getInfo()).phoneUrl);
 
-  // okno ma kształt telefonu, nic nie wystaje, przyciski okna są widoczne pod przyciskiem zasilania
+  // okno ma kształt telefonu, nic nie wystaje, przyciski okna są widoczne nad przyciskiem zasilania
   const geo = await page.evaluate(() => {
     const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
-    return { win: [innerWidth, innerHeight], dev: r('#device'), min: r('#winMin'), close: r('#winClose'), qr: r('#placeholder .qr'), img: document.querySelector('#placeholder .qr').naturalWidth, bg: getComputedStyle(document.body).backgroundColor };
+    return { win: [innerWidth, innerHeight], dev: r('#device'), min: r('#winMin'), resize: r('#winSize'), close: r('#winClose'), qr: r('#placeholder .qr'), img: document.querySelector('#placeholder .qr').naturalWidth, bg: getComputedStyle(document.body).backgroundColor };
   });
   check('telefon mieści się w oknie', geo.dev.l >= 0 && geo.dev.t >= 0 && geo.dev.r <= geo.win[0] && geo.dev.b <= geo.win[1], JSON.stringify(geo));
   check('okno jest zwarte (domyślnie 80%: ok. 379×736)', geo.win[0] <= 400 && geo.win[1] <= 760, geo.win.join('×'));
   check('tło strony przezroczyste', geo.bg === 'rgba(0, 0, 0, 0)', geo.bg);
   check('przyciski okna wystają z prawego boku telefonu i mieszczą się w oknie', geo.min.r > geo.dev.r + 10 && geo.close.r > geo.dev.r + 10 && geo.min.r <= geo.win[0] && geo.close.r <= geo.win[0], JSON.stringify([geo.dev, geo.min, geo.close]));
-  check('przyciski okna nie nachodzą na siebie', geo.min.b < geo.close.t, JSON.stringify([geo.min, geo.close]));
+  check('przyciski u góry okna nie nachodzą na siebie', geo.min.t >= 0 && geo.min.b < geo.resize.t && geo.resize.b < geo.close.t && geo.close.b < geo.win[1] / 5, JSON.stringify([geo.min, geo.resize, geo.close]));
   check('kod QR załadowany', geo.img > 0 && geo.qr.w > 100);
 
   await page.screenshot({ path: path.join(OUT, '1-czekam-na-telefon.png') });
