@@ -20,8 +20,7 @@ docs/
   DRZEWO.md                  Ten indeks plików
   DEVELOPMENT.md             Budowanie i diagnostyka
   visum.png                  Baner Visum z twórczynią UGC
-  safari-en.svg              Schemat ostrzeżenia Safari po angielsku
-  safari-pl.svg              Schemat ostrzeżenia Safari po polsku
+  safari.svg                 Trzy kadry z Safari z zaznaczonymi przyciskami w obu README
   ROADMAP.md                 Plan kolejnych wydań
 desktop/
   icon.icns                  Ikona macOS
@@ -48,6 +47,9 @@ public/
   phone.html                 Ekran startowy, podgląd telefonu i ujęcia pod /phone
   desk.html                  Pulpit, symbole SVG, kod QR i przyciski pod /desk
   favicon.svg                Ikona strony i źródło ikony aplikacji
+  step1.png                  Zrzut ostrzeżenia Safari
+  step2.jpg                  Zrzut rozwiniętych szczegółów
+  step3.jpg                  Zrzut potwierdzenia otwarcia witryny
   css/
     base.css                 Wspólne kolory, przyciski i okna dialogowe
     chooser.css              Wybór urządzenia

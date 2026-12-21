@@ -36,9 +36,9 @@
 
 Visum creates its own HTTPS certificate. If Safari warns you, check that you just scanned your own QR code and that the IP address and port match Visum. Only continue on a trusted network. Cancel if unsure.
 
-![Safari guide — check the address, show details, then visit the website](docs/safari-en.svg)
+![Safari on iPhone — Show Details, visit this website, then Visit Website](docs/safari.svg)
 
-Confirm if prompted. Wording varies by iOS version. To pair a different phone, restart Visum and scan the new code.
+Tap **Show Details**, then **visit this website** at the bottom of the warning. If prompted, confirm with **Visit Website**. Wording varies by iOS version. To pair a different phone, restart Visum and scan the new code.
 
 ## Your recordings
 

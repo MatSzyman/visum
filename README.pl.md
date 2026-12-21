@@ -36,9 +36,13 @@
 
 Visum tworzy własny certyfikat HTTPS. Jeśli Safari pokaże ostrzeżenie, upewnij się, że kod pochodzi z Twojego komputera, a adres IP i port zgadzają się z tymi w Visum. Kontynuuj wyłącznie w zaufanej sieci. W razie wątpliwości anuluj połączenie.
 
-![Schemat Safari — sprawdź adres, pokaż szczegóły i wybierz odwiedzenie witryny](docs/safari-pl.svg)
+![Safari na iPhonie — trzy kroki potwierdzenia połączenia](docs/safari.svg)
 
-Potwierdź, jeśli Safari o to poprosi. Nazwy przycisków zależą od wersji iOS. Aby zmienić telefon, uruchom Visum ponownie i zeskanuj nowy kod.
+1. Stuknij **Pokaż szczegóły**.
+2. Na dole ostrzeżenia wybierz **odwiedź tę witrynę**.
+3. Jeśli Safari poprosi o potwierdzenie, stuknij **Odwiedź witrynę**.
+
+Nazwy przycisków zależą od wersji iOS. Aby zmienić telefon, uruchom Visum ponownie i zeskanuj nowy kod.
 
 ## Twoje nagrania
 
