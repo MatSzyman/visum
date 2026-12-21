@@ -49,6 +49,7 @@ Folder  ←── plik .part ── serwer  ←── POST /upload ─ telefon  
 - `server/index.js` udostępnia `start({ port, pickFolder, openFolder })`. Wynik zawiera `pairUrl` (adres z jednorazowym kodem tylko w pamięci serwera), `server`, `info`, `cert`, `port` i `close()`. Błąd nasłuchu odrzuca obietnicę. Zamknięcie zatrzymuje ping, rozłącza klientów i zwalnia port.
 - W Electronie `boot()` przekazuje własne funkcje wyboru i otwarcia folderu. Okno ładuje ten sam `/desk` co przeglądarka, przez `localhost`. Druga instancja przywraca istniejące okno.
 - Strony używają osobnych obiektów `S` w `state.js`. Na telefonie `want` opisuje żądany format i urządzenia, `advanced` ustawienia stosowane na żywo. Na pulpicie `S.phone` to ostatni stan z telefonu. Rzeczywiste parametry odczytuj z `settings`, dostępne opcje z `caps`.
+- Na iPhonie pasek ujęć, podglądu i diagnostyki znajduje się u góry pod bezpiecznym marginesem ekranu. W podglądzie licznik nagrania jest pod paskiem.
 - Na telefonie klasyczny skrypt `early-log.js` poprzedza moduły ES i zgłasza też błędy ich ładowania. Po zgodzie na kamerę i mikrofon telefon uruchamia podgląd, sprawdza przerwane nagrania i dopiero wtedy łączy się z `/ws`.
 
 ## Komunikacja i nagrywanie
